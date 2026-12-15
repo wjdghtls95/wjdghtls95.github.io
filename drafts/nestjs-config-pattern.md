@@ -178,3 +178,4 @@ const { redisHost, redisPort } = this.config.get<AppConfig>('app')!;
 ```
 
 작은 습관이지만 문자열 키로 `get`을 반복 호출할 때마다 오타 위험이 다시 열린다는 걸 기억해두면 좋다
+
