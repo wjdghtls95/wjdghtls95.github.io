@@ -50,7 +50,7 @@ const projects = defineCollection({
     draft: z.boolean().optional(),
     demoURL: z.string().optional(),
     repoURL: z.string().optional(),
-    status: z.enum(["in-progress", "done", "archived"]).optional(),
+    status: z.enum(["in-progress", "paused", "done", "archived"]).optional(),
     stack: z.array(z.string()).optional(),
     phases: z.array(z.object({
       id: z.string(),

@@ -2,7 +2,7 @@
 title: "JARVIS AI"
 description: "장기 기억을 가진 개인 AI 어시스턴트. 캘린더·루틴·대화를 기억해 묻기 전에 먼저 알려준다."
 date: "2026-06-01"
-status: "in-progress"
+status: "paused"
 stack: ["NestJS", "Next.js", "Claude API", "Qdrant", "BullMQ", "PostgreSQL", "Redis", "FastAPI"]
 phases:
   - id: "setup"

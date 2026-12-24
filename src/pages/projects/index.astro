@@ -2,12 +2,15 @@
 import { getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
-import ArrowCard from "@components/ArrowCard.astro";
+import ProjectCard from "@components/ProjectCard.astro";
+import { compareProjects } from "@lib/utils";
 import { PROJECTS } from "@consts";
+
+const posts = await getCollection("blog", ({ data }) => !data.draft);
 
 const projects = (await getCollection("projects"))
   .filter((project) => !project.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  .sort(compareProjects);
 ---
 
 <Layout title={PROJECTS.TITLE} description={PROJECTS.DESCRIPTION}>
@@ -19,7 +22,10 @@ const projects = (await getCollection("projects"))
           {
             projects.map((project) => (
               <li>
-                <ArrowCard entry={project} />
+                <ProjectCard
+                  project={project}
+                  postCount={posts.filter((p) => p.data.project === project.id).length}
+                />
               </li>
             ))
           }

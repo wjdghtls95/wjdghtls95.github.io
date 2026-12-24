@@ -38,6 +38,11 @@ const postsByPhase = allPosts.reduce(
             진행 중
           </span>
         )}
+        {status === "paused" && (
+          <span class="rounded-full bg-line px-2.5 py-0.5 text-xs font-medium text-body">
+            잠시 멈춤
+          </span>
+        )}
         {status === "done" && (
           <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-muted">
             완료

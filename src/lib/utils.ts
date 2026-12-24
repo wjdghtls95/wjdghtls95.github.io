@@ -19,3 +19,16 @@ export function readingTime(html: string) {
   const readingTimeMinutes = (wordCount / 200 + 1).toFixed();
   return `${readingTimeMinutes}분 읽기`;
 }
+
+// 프로젝트 정렬: 진행 중 → 그 외 → 잠시 멈춤, 같은 상태끼리는 최신순
+export function compareProjects(
+  a: { data: { status?: string; date: Date } },
+  b: { data: { status?: string; date: Date } },
+) {
+  const rank = (status?: string) =>
+    status === "in-progress" ? 0 : status === "paused" ? 2 : 1;
+  return (
+    rank(a.data.status) - rank(b.data.status) ||
+    b.data.date.valueOf() - a.data.date.valueOf()
+  );
+}

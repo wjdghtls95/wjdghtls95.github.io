@@ -5,27 +5,27 @@ export const SITE: Site = {
   DESCRIPTION: "백엔드 개발자가 서비스를 만들면서 부딪힌 문제와 정리한 개념을 남기는 기록",
   EMAIL: "wjdghtls11@gmail.com",
   NUM_POSTS_ON_HOMEPAGE: 5,
-  NUM_PROJECTS_ON_HOMEPAGE: 3,
+  NUM_PROJECTS_ON_HOMEPAGE: 4,
 };
 
 export const HOME: Metadata = {
-  TITLE: "기억하는 AI를 만드는 백엔드 개발자",
+  TITLE: "필요한 걸 직접 만드는 백엔드 개발자",
   DESCRIPTION: "백엔드 개발자가 서비스를 만들면서 부딪힌 문제와 정리한 개념을 남기는 기록",
 };
 
 // 홈 소개에 거는 대표 글. id 는 src/content/blog 의 파일 이름
 export const HIGHLIGHTS = [
   {
+    id: "durable-object",
+    problem: "승인 버튼을 두 사람이 동시에 누를 때",
+    solution:
+      "요청을 객체 하나로 모아, 대기 중인지 확인하고 승인하는 일을 한 자리에서 끝냅니다.",
+  },
+  {
     id: "jarvis-memory-tier",
     problem: "AI가 정작 중요한 기억을 빠뜨릴 때",
     solution:
       "기억을 3단계로 나눠, 핵심 정보는 검색 순위와 상관없이 항상 전달되게 했습니다.",
-  },
-  {
-    id: "jwt-refresh-token-rotation",
-    problem: "로그인 토큰이 탈취됐을 때",
-    solution:
-      "이미 쓴 토큰이 다시 들어오면 탈취로 보고, 그 사용자의 모든 세션을 끊습니다.",
   },
   {
     id: "rate-limiting",

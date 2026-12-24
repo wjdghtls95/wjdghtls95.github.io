@@ -4,6 +4,7 @@ import Container from "@components/Container.astro";
 import { SITE, HOME, HIGHLIGHTS, SOCIALS, AUTHOR } from "@consts";
 import ArrowCard from "@components/ArrowCard.astro";
 import ProjectCard from "@components/ProjectCard.astro";
+import { compareProjects } from "@lib/utils";
 import Link from "@components/Link.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
@@ -32,7 +33,7 @@ const projects: CollectionEntry<"projects">[] = (
   await getCollection("projects")
 )
   .filter((project) => !project.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .sort(compareProjects)
   .slice(0, SITE.NUM_PROJECTS_ON_HOMEPAGE);
 
 // Structured data: profile links come only from SOCIALS on this site
@@ -59,14 +60,15 @@ const jsonld = {
         <h1
           class="text-3xl leading-tight font-bold tracking-tight text-ink sm:text-[2.75rem] sm:leading-tight"
         >
-          <span class="text-accent">기억하는 AI</span>를 만드는<br />
+          <span class="text-accent">필요한 걸 직접 만드는</span><br />
           백엔드 개발자입니다
         </h1>
         <div class="mt-5 space-y-3 text-base leading-relaxed sm:text-lg sm:leading-relaxed">
           <p>
-            NestJS와 Python으로 개인 AI 어시스턴트 JARVIS를 설계부터 배포까지
-            직접 만들고 있습니다. 매번 나를 처음부터 설명하지 않아도 되는 AI가
-            목표예요.
+            요즘은 물건 둔 곳을 찾아 주는 웹앱 ‘어디뒀지’와, AI에게 코딩을 맡길
+            때 안전장치가 되어 주는 Claude Code 플러그인을 만들고 있습니다. 그
+            전에는 NestJS와 Python으로 장기 기억을 가진 AI 어시스턴트 JARVIS를
+            만들었어요.
           </p>
           <p>
             요청이 겹치거나 서버가 중간에 멈춰도 데이터가 어긋나지 않게 만드는
