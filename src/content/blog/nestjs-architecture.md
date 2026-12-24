@@ -7,19 +7,19 @@ qa_done: true
 rewritten: true
 ---
 
-Express나 Fastify만 쓰면 코드 구조가 딱히 없다
+Express나 Fastify는 코드 구조를 정해주지 않는다
 
 파일을 어디에 두든 동작은 하니까, 프로젝트가 커질수록 어떤 로직이 어디 있는지 찾기가 점점 어려워진다
 
 NestJS는 여기에 Module, Controller, Service, Repository라는 레이어를 강제하고, 그 사이 의존성을 DI 컨테이너가 자동으로 주입한다
 
-각 클래스의 역할이 명확해지고, 테스트할 때 의존성을 갈아끼우기도 쉬워진다
+어디에 뭘 둘지 고민할 일이 줄고, 테스트할 때 의존성을 갈아끼우기도 쉽다
 
 ## 어떻게 동작하나
 
 Module이 컨테이너 역할을 한다
 
-Controller, Service, Repository를 등록하고, DI 컨테이너가 이들 사이 의존성을 자동으로 주입하는 구조
+여기에 Controller, Service, Repository를 등록해두면 DI 컨테이너가 필요한 곳에 넣어준다
 
 ```
 AppModule
@@ -56,7 +56,7 @@ export class UsersModule {}
 
 HTTP 요청을 받아서 Service에게 위임하는 레이어
 
-비즈니스 로직은 여기 없다
+비즈니스 로직은 여기 두지 않는다
 
 요청 파싱, 응답 포맷, 인증 체크 정도만 담당
 
@@ -137,7 +137,7 @@ JARVIS 서버는 도메인별로 모듈을 쪼갰다
 
 Auth, User, Conversation, Message, Memory, Calendar, Alert, Task, Briefing, Routine
 
-이렇게 나눠두면 한 도메인의 변경이 다른 도메인 코드를 건드리지 않는다
+이렇게 나눠두면 한 도메인을 고칠 때 다른 도메인까지 건드릴 일이 줄어든다
 
 공통 인프라(설정, DB 연결, 캐시)는 별도 모듈로 묶어서 다른 모든 모듈이 가져다 쓰는 구조로 뺐다
 

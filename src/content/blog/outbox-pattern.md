@@ -19,7 +19,7 @@ await this.queue.add('send-alert', { alertId: alert.id }) // Redis(BullMQ)
 그 행을 처리할 잡은 영원히 만들어지지 않는다
 알림은 영구 미발송이고 아무도 모른다
 
-JARVIS의 `createAlertSlot()`을 분석하다 발견한 문제가 정확히 이 모양이었다
+JARVIS의 `createAlertSlot()`을 보다가 이 문제를 발견했다
 
 ## 왜 try-catch로는 안 되나
 
@@ -28,11 +28,11 @@ PostgreSQL과 Redis는 각자 독립적인 트랜잭션 매니저를 가진다
 
 그럼 `queue.add()` 실패 시 DB 행을 지우는 보상 트랜잭션을 두면 어떨까
 보상 로직 자체도 실패할 수 있다
-실패를 처리하는 코드가 또 실패하면 같은 문제가 한 겹 더 생길 뿐이다
+그러면 똑같은 문제로 돌아온다
 
-## Outbox: 외부에 쓰지 말고 DB에 적어둔다
+## 큐에 바로 넣지 말고 DB에 적어둔다
 
-핵심은 외부 시스템에 대한 write를 "나중에 할 일"로 바꿔서 DB 안에 기록하는 것이다
+Outbox 패턴은 큐에 넣을 일을 "나중에 할 일"로 DB에 같이 적어둔다
 
 ```ts
 // ✅ 원본 데이터와 outbox 행을 같은 트랜잭션으로 저장
@@ -54,10 +54,10 @@ await prisma.$transaction(async (tx) => {
 3. 성공하면 outbox 행을 삭제한다
 4. 실패하면 행이 남아 있으니 다음 주기에 재시도한다
 
-이름이 Outbox인 이유가 여기 있다
-이메일을 바로 보내지 않고 발신함에 쌓아두면, 전송은 별도 프로세스가 책임진다
+메일의 보낼편지함과 같아서 이름도 Outbox다
+편지함에 쌓아두면 보내는 건 다른 프로세스가 한다
 
-## 공짜는 아니다
+## 대신 생기는 일
 
 ### at-least-once라서 중복이 생긴다
 
@@ -73,7 +73,7 @@ outbox 행에 `created_at`이나 `sequence` 컬럼을 두고 그 순서대로 �
 
 polling worker라는 새 프로세스가 생긴다
 주기가 짧으면 DB 부하가 늘고 길면 전달이 늦어진다
-이 균형점을 잡는 실제 기준은 아직 모른다
+몇 초로 잡아야 좋은지는 아직 모르겠다
 
 ## JARVIS는 Outbox를 쓰지 않았다
 
@@ -82,7 +82,6 @@ polling worker라는 새 프로세스가 생긴다
 - `queue.add()`가 예외를 던지면 `@Transactional()` 데코레이터가 Prisma 트랜잭션을 롤백한다
 - 추가 인프라 없이 BullMQ 케이스는 해결된다
 
-이유는 비용이다
 polling worker를 운영하는 비용이 MVP 단계에서 요구되는 정합성 수준보다 크다고 판단했다
 
 ### 남은 구멍

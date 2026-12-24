@@ -14,23 +14,23 @@ JARVIS도 RAG로 메모리를 검색해서 Claude에게 넘기는 구조라, 똑
 
 메모리가 쌓일수록 오래된 메모리와 최근 메모리가 유사도 점수로만 경쟁하다 보니, 핀해둔 핵심 정보(CORE)조차 검색 순위에서 밀려서 Claude에게 전달이 안 되는 경우가 생겼다
 
-이걸 해결하려고 메모리를 3개 티어로 나눴다.
+이걸 해결하려고 메모리를 3개 티어로 나눴다
 
-## 3티어 구조
+## 세 단계로 나눈 기준
 
-**CORE**: 사용자가 직접 핀한 핵심 사실. 최대 10개. 항상 Claude에게 전달된다. RAG 검색을 거치지 않는다.
+**CORE**: 사용자가 직접 핀한 핵심 사실. 최대 10개. 항상 Claude에게 전달된다. RAG 검색을 거치지 않는다
 
 **SEARCHABLE**: 일반 장기 메모리. 대화에서 자동 추출된다. RAG로 관련 있는 것만 골라서 전달.
 
-**ARCHIVED**: 30일 이상 접근 없는 메모리. 검색과 RAG 양쪽에서 완전히 제외된다.
+**ARCHIVED**: 30일 이상 접근 없는 메모리. 검색과 RAG 양쪽에서 완전히 제외된다
 
 ## 왜 CORE를 RAG로 안 보내나
 
-처음엔 CORE도 RAG로 검색하면 되지 않을까 생각했다. 하지만 문제가 있다.
+처음엔 CORE도 RAG로 검색하면 되지 않을까 생각했다
 
-유사도 기반 검색은 "관련성"으로 순위를 매긴다. "오늘 점심 뭐 먹을까?"라는 질문에 "사용자 이름: 정호"가 높은 점수를 받을 이유가 없다.
+그런데 유사도 검색은 질문과 얼마나 비슷한지로 순위를 매긴다. "오늘 점심 뭐 먹을까?"라는 질문에 "사용자 이름: 정호"가 높은 점수를 받을 이유가 없다
 
-그래서 CORE는 검색을 건너뛰고 system prompt 상단에 직접 박는다.
+그래서 CORE는 검색을 건너뛰고 system prompt 상단에 직접 박는다
 
 ```python
 def build_messages(request):
@@ -42,25 +42,25 @@ def build_messages(request):
         system += "\n관련 기억:\n" + format_memories(request.memories)
 ```
 
-핵심 기억이 먼저, RAG 결과가 뒤에. Claude는 항상 CORE를 알고 있다.
+CORE가 먼저 들어가고 RAG 결과가 그 뒤에 붙는다. 그래서 Claude는 어떤 질문을 받아도 CORE는 알고 있다
 
 ## ARCHIVED는 왜 완전히 격리하나
 
-30일간 한 번도 안 쓴 메모리가 검색에 나오면 뭐가 문제일까?
+30일 동안 한 번도 안 쓴 메모리도 검색에는 걸린다
 
-"예전에 살던 집 주소"가 지금 질문의 답으로 올라온다. 사용자 입장에서는 AI가 엉뚱한 걸 기억하는 것처럼 보인다.
+그러면 예전에 살던 집 주소가 지금 질문의 답으로 올라올 수 있다. 쓰는 사람한테는 AI가 엉뚱한 걸 기억하는 것처럼 보인다
 
-Qdrant 쿼리에 `must_not` 필터를 달아서 ARCHIVED를 탐색 대상에서 뺐다.
+Qdrant 쿼리에 `must_not` 필터를 달아서 ARCHIVED를 탐색 대상에서 뺐다
 
 ```python
 must_not = [FieldCondition(key="tier", match=MatchValue(value="ARCHIVED"))]
 ```
 
-검색할 때도, RAG로 주입할 때도 같은 필터가 들어간다.
+검색할 때도, RAG로 주입할 때도 같은 필터가 들어간다
 
 ## 구현 순서
 
-7개 Step을 순서대로 쌓았다. 각 Step이 다음 Step의 선행 조건이었다.
+앞 단계가 있어야 다음 단계를 만들 수 있어서 이 순서로 갔다
 
 1. 검색 점수 개선: relevance 0.6 + recency 0.2 + importance 0.2
 2. DB 스키마: `MemoryTier` enum + `tier` 컬럼 + composite index
@@ -70,14 +70,14 @@ must_not = [FieldCondition(key="tier", match=MatchValue(value="ARCHIVED"))]
 6. UI: 메모리 목록에 CORE 섹션 + 핀 버튼
 7. 자동 아카이브: BullMQ로 매일 자정 30일 초과 메모리 아카이브
 
-## 삽질 포인트
+## 삽질한 것
 
-두 레포 동기화를 놓치면 필터가 무의미해진다.
+DB와 Qdrant를 같이 안 바꾸면 필터를 걸어도 소용이 없다
 
-NestJS에서 `tier: ARCHIVED`로 업데이트해도 Qdrant payload에 반영이 안 되면, 다음 검색에서 ARCHIVED가 그대로 나온다. Step 5가 빠진 채로 Step 7을 만들었으면 아카이브 자체가 작동 안 하는 상황이 됐을 것이다.
+NestJS에서 `tier: ARCHIVED`로 업데이트해도 Qdrant payload에 반영이 안 되면, 다음 검색에서 ARCHIVED가 그대로 나온다. Step 5가 빠진 채로 Step 7을 만들었으면 아카이브 자체가 작동 안 하는 상황이 됐을 것이다
 
-또 하나: `MemoryArchiveProcessor`에서 처음에 `skip/take` 방식으로 페이지네이션을 짰다가 코드리뷰에서 `cursor` 방식으로 바꿨다. skip/take는 배치 중간에 새 데이터가 추가되면 같은 항목을 두 번 처리할 수 있다.
+`MemoryArchiveProcessor`에서 처음에 `skip/take` 방식으로 페이지네이션을 짰다가 코드리뷰에서 `cursor` 방식으로 바꿨다. skip/take는 배치 중간에 새 데이터가 추가되면 같은 항목을 두 번 처리할 수 있다
 
 ---
 
-레퍼런스: MemGPT (Packer et al., 2023). working memory와 long-term storage를 분리한 아이디어에서 시작했다.
+레퍼런스: MemGPT (Packer et al., 2023). working memory와 long-term storage를 분리한 아이디어를 참고했다

@@ -7,14 +7,14 @@ qa_done: true
 rewritten: true
 ---
 
-AI 추론 서버는 대부분의 시간을 외부 모델 응답을 기다리며 보낸다
-그래서 요청 하나가 worker를 붙잡고 있는 동기 방식은 잘 맞지 않는다
+AI 추론 서버가 하는 일은 대부분 모델 응답을 기다리는 것이다
+요청 하나가 worker를 붙잡고 기다리는 동기 방식이면 금방 막힌다
 
 Flask는 동기 기반이라 이런 I/O 위주 작업에서 worker thread를 block한다
 Django는 풀스택이라 ML 서빙에 필요 없는 기능이 너무 많다
-FastAPI는 async/await 네이티브에 Pydantic 자동 검증, 자동 OpenAPI 문서까지 붙어 있어서 추론 서버에 가장 잘 맞는다
+FastAPI는 async/await 네이티브에 Pydantic 자동 검증, 자동 OpenAPI 문서까지 붙어 있어서 추론 서버에 잘 맞았다
 
-NestJS를 쓰던 사람 기준으로, JARVIS 추론 서버 코드를 따라가며 정리한다
+NestJS를 쓰던 사람이 보기 쉽게, NestJS로 치면 뭔지도 같이 적었다
 
 ## 요청이 지나가는 길
 
@@ -31,7 +31,7 @@ HTTP 요청
 ```
 
 Uvicorn이 ASGI 서버로 앱을 실제로 띄우고, FastAPI는 그 위에서 라우팅과 검증을 맡는다
-NestJS의 요청 생명주기와 순서가 거의 같아서 머릿속 지도를 그대로 옮겨 쓸 수 있다
+NestJS의 요청 생명주기와 순서가 거의 같다
 
 ## 앱 생성과 Router 등록
 
@@ -143,7 +143,7 @@ async def stream():
 JARVIS의 `stream_chat(body)`도 `AsyncGenerator[str, None]`을 반환한다
 FastAPI가 이 generator를 소비하면서 청크를 클라이언트로 흘려보내고, `media_type="text/event-stream"`이 SSE로 동작하게 만든다
 
-## Exception Handler와 SSE의 함정
+## 스트리밍 중에 난 에러는 Exception Handler가 못 잡는다
 
 ```python
 @app.exception_handler(Exception)
@@ -151,7 +151,7 @@ async def unhandled_handler(request: Request, exc: Exception) -> JSONResponse:
     return JSONResponse(status_code=500, content={"error": {"code": "INTERNAL_ERROR"}})
 ```
 
-글로벌 핸들러를 등록해뒀다고 안심하면 안 된다
+글로벌 핸들러를 등록해도 스트리밍은 따로 챙겨야 한다
 `StreamingResponse`의 이터레이션은 HTTP 헤더가 이미 전송된 뒤에 시작된다
 그래서 스트림 도중에 터진 에러는 이 핸들러에 도달하지 않는다
 generator를 만드는 service 안에서 try/except로 직접 처리해야 한다
@@ -184,4 +184,4 @@ async def stream_chat(body):
 - 요청 Body 검증은 Pydantic이 맡는다
 
 개념은 거의 1:1로 옮겨지는데, 에러가 어느 시점에 어디로 가는지만 직접 확인해야 한다
-특히 스트리밍 응답은 글로벌 핸들러가 지켜주지 않는다
+

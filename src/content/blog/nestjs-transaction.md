@@ -7,13 +7,13 @@ qa_done: true
 rewritten: true
 ---
 
-delete 성공 후 create가 실패하면 데이터가 반쪽만 남는다
+delete는 됐는데 create가 실패하면 데이터가 반쪽만 남는다
 
-트랜잭션 없이는 이 원자성을 보장할 방법이 없다
+둘 다 되거나 둘 다 안 되게 하려면 트랜잭션으로 묶어야 한다
 
-`@nestjs-cls/transactional`의 `@Transactional()`은 이 문제를 데코레이터 하나로 풀어준다
+`@nestjs-cls/transactional`의 `@Transactional()`을 쓰면 데코레이터 하나로 묶을 수 있다
 
-공식 문서는 "CLS 컨텍스트로 Prisma 트랜잭션을 전파한다"고만 설명하는데, CLS가 뭔지도 BullMQ 같은 비 HTTP 컨텍스트에서 동작하는지도 나오지 않는다
+CLS가 뭔지, HTTP 요청이 아닌 BullMQ에서도 되는지까지 같이 적었다
 
 ## 어떻게 동작하나
 
@@ -43,7 +43,7 @@ BullMQ worker는 HTTP 요청이 아니라서 CLS 미들웨어가 실행되지 �
 
 그런데도 동작하는 이유는 `@Transactional()` 내부가 `cls.run({ ifNested: 'inherit' })`을 직접 호출해서 컨텍스트를 스스로 만들기 때문
 
-HTTP 미들웨어에 의존하지 않고 데코레이터 자체가 컨텍스트 생성 책임을 진다
+HTTP 미들웨어가 없어도 데코레이터가 알아서 만든다
 
 ## JARVIS에서 실제로 어떻게 썼나
 

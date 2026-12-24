@@ -28,7 +28,7 @@ conversation, message, memory를 동시에 만드는 정도만 돼도 tx가 서�
 
 `@nestjs-cls/transactional`은 이 문제를 CLS(Continuation Local Storage)로 푼다
 
-CLS는 async 함수가 다른 async 함수를 호출할 때 스레드 로컬 변수처럼 같은 저장소를 이어받게 해주는 메커니즘이다 (Node.js의 `AsyncLocalStorage` 기반)
+CLS를 쓰면 async 함수가 다른 async 함수를 불러도 같은 저장소를 이어받는다 (Node.js의 `AsyncLocalStorage` 기반)
 
 `@Transactional()`이 트랜잭션 클라이언트를 CLS에 넣어두면, 호출 체인 어디서든 `txHost.tx`로 꺼낼 수 있다
 
@@ -87,11 +87,11 @@ export function Transactional(): MethodDecorator {
 
 데코레이터는 DI 컨테이너 밖에서 실행되기 때문에, 모듈 레벨 변수에 `txHost`를 저장해두고 `TransactionModule` 생성자에서 `initTransactionHost()`로 채워 넣는다
 
-## HTTP 인터셉터 방식을 기각한 이유
+## HTTP 인터셉터로 감싸지 않은 이유
 
 글로벌 인터셉터에서 `lastValueFrom(next.handle())`를 `withTransaction()`으로 감싸면, 모든 요청을 자동으로 트랜잭션에 넣을 수 있을 것처럼 보인다
 
-이 방식은 두 가지 이유로 기각했다
+두 가지 이유로 쓰지 않았다
 
 ### 이유 1: Prisma는 callback 모델이다
 
@@ -113,7 +113,7 @@ begin과 commit을 바깥에서 분리하는 게 구조적으로 안 된다
 
 `lastValueFrom(next.handle())`은 SSE 스트림이 끝날 때까지 기다리므로, LLM 응답을 기다리는 5~30초 내내 연결 하나가 idle 상태로 잡혀 있게 된다
 
-Little's Law로 어림해보면 문제가 선명하다
+Little's Law로 어림해보면 이렇다
 
 ```
 L = λ × W   (평균 연결 수 = 처리율 × 평균 체류 시간)
@@ -123,11 +123,13 @@ L = λ × W   (평균 연결 수 = 처리율 × 평균 체류 시간)
   L_normal = 50 × 0.7 × 0.2 = 7 연결
 ```
 
-실측이 아니라 가정한 수치지만, 요청 수는 SSE가 더 적은데도 연결은 SSE가 압도적으로 많이 점유한다는 구조는 변하지 않는다
+실측이 아니라 가정한 수치다
+
+그래도 요청 수는 SSE가 더 적은데 연결은 SSE가 훨씬 많이 잡고 있다는 건 알 수 있다
 
 풀 크기(기본값은 `CPU 코어 수 × 2 + 1`)를 넘기면 일반 API 요청이 연결을 못 받고 타임아웃으로 이어진다
 
-그래서 `@Transactional()`은 필요한 메서드에만 선언하는 Decorator-first로 갔다
+그래서 `@Transactional()`은 필요한 메서드에만 붙이기로 했다
 
 SSE 엔드포인트에는 붙이지 않으니 연결 고갈이 생기지 않는다
 

@@ -7,17 +7,17 @@ qa_done: true
 rewritten: true
 ---
 
-캐시(Redis)는 있으면 좋고 없어도 시스템이 돌아가야 하는 옵션 레이어다
+캐시(Redis)는 없어도 서비스가 돌아가야 한다
 
 근데 BullMQ 잡 안에서 캐시 저장이 조용히 실패하면 얘기가 달라진다
 
 실패를 삼키면 재시도 자체가 불가능해진다
 
-같은 `CacheService`를 HTTP 요청과 BullMQ Processor 양쪽에서 쓰는데, 에러가 났을 때 해야 할 일이 정반대다
+같은 `CacheService`를 HTTP 요청과 BullMQ Processor 양쪽에서 쓰는데, 에러가 났을 때 해야 할 일은 정반대였다
 
 ## 어떻게 동작하나
 
-원칙은 하나다, 서비스는 에러를 그대로 던지고 호출자가 컨텍스트에 맞게 처리한다
+서비스는 에러를 그대로 던지고, 어떻게 할지는 부른 쪽이 정한다
 
 ```typescript
 // ✅ CacheService — 에러를 그대로 throw
@@ -35,9 +35,7 @@ CacheService가 에러를 삼켜버리면 BullMQ Processor는 항상 성공으�
 
 재시도할 기회 자체가 사라진다
 
-에러를 어떻게 처리할지 결정권은 서비스가 아니라 호출자한테 있어야 한다
-
-### HTTP 컨텍스트, Graceful Degradation
+### HTTP에서는 캐시 없이 계속 간다 (Graceful Degradation)
 
 Redis가 죽어도 사용자 응답은 끊기면 안 된다
 
@@ -52,13 +50,13 @@ const data = await this.repository.findOne(id)
 
 `cached === null`만 보면 캐시 미스인지 Redis 장애인지 코드상으로 구분이 안 된다
 
-`.catch(() => null)`은 장애를 캐시 미스처럼 취급하겠다는 명시적 선택이다
+`.catch(() => null)`을 붙이면 장애가 나도 캐시 미스로 치고 넘어간다
 
-캐시 없이도 로직이 계속 진행 가능한 컨텍스트에서만 쓸 수 있다
+캐시가 없어도 되는 곳에서만 써야 한다
 
-### BullMQ 컨텍스트, Fail-fast
+### BullMQ에서는 바로 실패시킨다 (Fail-fast)
 
-Processor에서는 `.catch()`를 의도적으로 안 붙인다
+Processor에서는 일부러 `.catch()`를 안 붙인다
 
 ```typescript
 // Processor에서는 .catch() 없음, 의도적
@@ -72,9 +70,7 @@ await this.someService.doWork() // 캐시 확인 후 실행
 
 `.catch()`를 달면 캐시가 실패해도 이후 로직이 그냥 실행돼버린다
 
-의도하지 않은 부작용으로 이어질 수 있다
-
-### 연결 레벨, EventEmitter Error Guard
+### Redis 연결 에러는 on('error')로 받는다
 
 ioredis는 EventEmitter 기반이라 `on('error')`가 없으면 프로세스 자체가 죽는다
 
@@ -94,7 +90,7 @@ retryStrategy: (times) => Math.min(times * 100, 3000)
 
 `retryStrategy`가 없으면 연결이 한 번 끊긴 뒤로 모든 Redis 명령이 즉시 에러로 떨어진다
 
-세 레이어를 표로 정리하면 이렇다
+세 경우를 모으면 이렇다
 
 | 레이어 | 패턴 | 이유 |
 |-------|------|------|
@@ -114,7 +110,7 @@ Redis 클라이언트는 `on('error')` 핸들러 안에서 Sentry로 바로 보�
 
 BullMQ Processor는 HTTP 어댑터를 거치지 않아서 `AllExceptionFilter`가 여기까진 안 닿기 때문이다
 
-## Gotcha
+## 조심할 것
 
 - `on('error')` 안의 Sentry 호출은 반드시 try-catch로 감싸야 한다, 안 그러면 핸들러 안에서 또 다른 uncaughtException이 날 수 있다
 - `AllExceptionFilter`는 BullMQ에서 동작 안 한다, HTTP 어댑터가 없어서 Processor 에러는 Filter를 거치지 않는다

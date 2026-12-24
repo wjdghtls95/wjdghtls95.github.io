@@ -9,17 +9,15 @@ phase: "chat"
 project: "jarvis"
 ---
 
-Claude 같은 LLM은 응답 생성에 수 초에서 수십 초가 걸린다
+Claude가 답을 다 쓰는 데는 몇 초에서 몇십 초가 걸린다
 
-전체 응답이 끝날 때까지 기다리게 하면 그동안 화면은 멈춰있다
+다 쓸 때까지 기다리면 그동안 화면은 멈춰 있다
 
-Claude API는 이 문제를 스트리밍으로 푼다
+스트리밍을 켜면 토큰이 만들어지는 대로 이벤트로 받아볼 수 있다
 
-토큰이 생성되는 즉시 이벤트로 흘려보낸다
+응답은 SSE(Server-Sent Events)로 온다
 
-공식 문서는 "응답이 SSE(Server-Sent Events)로 온다"까지만 알려준다
-
-SSE 안에 이벤트 타입이 몇 종류인지, 그걸 받아서 어떻게 처리하는지는 나와 있지 않다
+그 안에 어떤 이벤트가 들어 있고, 받아서 어떻게 처리했는지 적어둔다
 
 ## SDK가 보내는 이벤트 구조
 
@@ -48,7 +46,7 @@ data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"outpu
 - `content_block_start` / `content_block_stop`: 블록 하나의 시작과 끝
 - `content_block_delta`: 블록 내용의 증분, 텍스트는 `text_delta`, Tool Use는 `input_json_delta`
 
-텍스트와 Tool Use가 같은 이벤트 흐름을 타지만, delta 타입만 다르다는 게 핵심이다
+텍스트와 Tool Use는 같은 이벤트로 오고 delta 타입만 다르다
 
 ## FastAPI에서 이벤트를 다시 포장하는 이유
 
@@ -95,7 +93,7 @@ Tool Use의 input은 `input_json_delta`로 조각조각 나눠서 온다
 
 여기서부터는 NestJS가 이 SSE 프레임을 그대로 릴레이해서 브라우저에 전달하는데, 그 부분은 이전 글에서 다뤘다
 
-마지막 구간, 브라우저가 스트림을 받는 방법만 짚는다
+여기서는 브라우저가 스트림을 받는 부분만 본다
 
 브라우저 표준은 `EventSource`다
 
@@ -138,14 +136,11 @@ while (!isDone) {
 }
 ```
 
-`EventSource`가 편한 이유는 재연결이나 파싱을 브라우저가 대신 해주기 때문인데, POST와 커스텀 헤더가 막히는 순간 그 편리함은 의미가 없어진다
+`EventSource`가 편한 이유는 재연결이나 파싱을 브라우저가 대신 해주기 때문인데, POST와 커스텀 헤더가 막히는 순간 쓸 이유가 없어진다
 
-## Gotcha
+## 조심할 것
 
 - Tool Use의 `input_json_delta`는 완성된 JSON이 아니다, `content_block_stop` 전까지는 문자열로만 누적하고 파싱을 미뤄야 한다
 - `text_delta`와 `input_json_delta`는 같은 `content_block_delta` 이벤트 타입 안에 있다, `is_tool_block` 플래그로 분기하지 않으면 텍스트와 Tool 입력이 섞인다
 - `EventSource`는 GET + 헤더 제한 때문에 인증이 필요한 스트리밍 API에는 애초에 못 쓴다, `fetch` + `ReadableStream`으로 직접 파싱해야 한다
 
-Claude SDK가 주는 원본 이벤트, FastAPI가 변환한 내부 포맷, 브라우저가 파싱하는 최종 포맷
-
-스트리밍은 이 세 겹을 각 레이어가 자기 사정에 맞게 한 번씩 다시 정리하는 과정이다

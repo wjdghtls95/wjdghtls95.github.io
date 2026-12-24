@@ -11,19 +11,17 @@ phase: "alert"
 
 ## 왜 필요한가
 
-HTTP 요청 처리 흐름에 AI 메모리 추출, FCM 발송, 브리핑 생성 같은 무거운 작업을 끼워 넣으면 응답 시간에 그대로 반영된다
+AI 메모리 추출, FCM 발송, 브리핑 생성은 다 오래 걸린다
 
-타임아웃 위험도 커진다
+이걸 HTTP 요청 안에서 처리하면 사용자는 끝날 때까지 기다려야 하고, 타임아웃이 날 수도 있다
 
-`setTimeout`으로 비동기 처리를 흉내낼 수도 있지만 프로세스가 재시작되면 예약된 작업이 그대로 날아간다
-
-신뢰할 수 없는 방식이다
+`setTimeout`으로 미뤄둘 수도 있지만 프로세스가 재시작되면 예약해둔 작업이 그대로 날아간다
 
 BullMQ는 Redis 기반 잡 큐다
 
 프로세스가 재시작돼도 잡이 살아남고, 재시도·지연 실행·cron까지 기본으로 지원한다
 
-용어 정리
+자주 나오는 말부터 적어두면
 
 - Queue: 잡을 쌓아두는 저장소, Redis List/Sorted Set 위에 구현
 - Worker: 잡을 소비하는 프로세스, `@Processor(큐명)` 데코레이터로 정의
@@ -35,7 +33,7 @@ BullMQ는 Redis 기반 잡 큐다
 
 ## 어떻게 동작하나
 
-잡의 상태는 이렇게 흘러간다
+잡 하나는 이런 상태를 거친다
 
 - `queue.add()`로 잡을 넣으면 waiting 상태로 대기
 - Worker가 pickup하면 active로 전환
@@ -220,7 +218,7 @@ export class TaskRemindProcessor extends WorkerHost {
 
 ## 삽질한 것
 
-`Queue.remove(id)`와 `Job.remove()`는 같은 "잡 제거"인데 실패 시 동작이 다르다
+`Queue.remove(id)`와 `Job.remove()`는 둘 다 잡을 지우는 메서드인데 실패했을 때 하는 일이 다르다
 
 - `Queue.remove(id)`: active/locked job이면 0을 반환 (throw 안 함), 제거 성공 시 1 반환
 - `Job.remove()`: active job이면 throw
@@ -240,9 +238,9 @@ if (removed === 0) {
 
 `Queue.remove()`는 반환값을 체크하지 않으면 실패를 조용히 삼킨다
 
-JARVIS에서 이 반환값 미체크를 실제로 발견했고, 그게 WarnService의 `guard()` 패턴을 도입한 계기가 됐다
+JARVIS에도 반환값을 확인하지 않는 코드가 있었고, 이걸 고치다가 WarnService의 `guard()`를 만들게 됐다
 
-그 외 걸렸던 것들
+그 밖에 조심할 것들
 
 - 큐명·잡명 문자열 리터럴을 반복 쓰면 나중에 바꿀 때 한 곳도 놓치기 쉽다, `TASK_REMIND_JOB` 같은 상수로 빼둔다
 - cron 잡은 `jobId` 없이 등록하면 `onModuleInit`이 재실행될 때마다 새 cron이 쌓인다

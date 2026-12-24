@@ -10,7 +10,7 @@ rewritten: true
 승인 버튼을 두 사람이 동시에 누르면 어느 쪽을 먼저 처리할지 정해야 한다
 아무도 누르지 않으면 나중에 한 번 깨워서 리마인더도 보내야 한다
 
-Cloudflare Durable Object는 이 두 가지를 객체 하나 안에서 풀 수 있게 해준다
+Cloudflare Durable Object를 쓰면 둘 다 객체 하나로 처리할 수 있다
 
 ## Durable Object는 무엇인가
 
@@ -118,7 +118,7 @@ if (current === null || remindAt < current) {
 - 필요한 알람이 없으면 삭제
 - 4번 실패하면 포기
 
-실패한 리마인더를 끝없이 다시 시도하지 않도록 상한을 둔 셈이다
+상한이 없으면 실패한 리마인더를 끝없이 다시 시도하게 된다
 
 ## 테스트에서 걸린 부분
 

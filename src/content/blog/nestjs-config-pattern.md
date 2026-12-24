@@ -7,11 +7,11 @@ qa_done: true
 rewritten: true
 ---
 
-`ConfigService.get<string>('jwt.accessSecret')` 같은 코드는 문자열 키에 의존한다
+`ConfigService.get<string>('jwt.accessSecret')` 같은 코드는 키를 문자열로 적는다
 
 키를 오타 내도 컴파일은 통과하고, 런타임에 `undefined`가 나서야 문제를 알게 된다
 
-`@nestjs/config`의 `registerAs`를 쓰면 이 문자열 키 접근을 인터페이스 기반 주입으로 바꿀 수 있다
+`@nestjs/config`의 `registerAs`를 쓰면 문자열 키 대신 타입이 붙은 객체로 주입받을 수 있다
 
 ## 어떻게 동작하나
 
@@ -71,7 +71,7 @@ export function validate(config: Record<string, unknown>) {
 
 `.env`를 읽고, class-validator로 검증하고, 실패하면 그 자리에서 앱을 죽인다
 
-런타임 중간에 터지는 대신 시작 시점에 바로 잡힌다는 게 핵심
+그래서 돌다가 중간에 터지지 않고 띄울 때 바로 알 수 있다
 
 ## JARVIS에서 실제로 어떻게 썼나
 
@@ -84,7 +84,7 @@ config/
   google.config.ts  ← Google OAuth 전용 (clientId, clientSecret, callbackUrl)
 ```
 
-이유는 세 가지
+나눠서 좋은 점은
 
 - 관심사 분리, jwt 설정이 바뀌어도 app.config는 안 건드림
 - 주입 단위 최소화, AuthService는 jwtConfig만, GoogleStrategy는 googleConfig만 받음
@@ -177,5 +177,5 @@ const port = this.config.get<AppConfig>('app')!.redisPort;
 const { redisHost, redisPort } = this.config.get<AppConfig>('app')!;
 ```
 
-작은 습관이지만 문자열 키로 `get`을 반복 호출할 때마다 오타 위험이 다시 열린다는 걸 기억해두면 좋다
+문자열 키로 `get`을 부르는 코드가 남아 있으면 거기서 또 오타가 날 수 있다
 

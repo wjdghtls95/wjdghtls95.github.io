@@ -9,21 +9,21 @@ project: "jarvis"
 phase: "auth"
 ---
 
-Access Token은 stateless다
+Access Token은 한 번 발급하면 서버가 따로 기억하지 않는다 (stateless)
 
-서버가 한 번 발급하면 그 뒤로는 상태를 저장하지 않아서, 탈취당해도 만료 전까지는 막을 방법이 없다
+그래서 누가 훔쳐가도 만료될 때까지는 막을 방법이 없다
 
-그래서 TTL을 15분처럼 짧게 잡아 탈취 피해를 줄이고, 만료되면 Refresh Token으로 재발급받는 구조를 쓴다
+보통 TTL을 15분처럼 짧게 잡고, 만료되면 Refresh Token으로 다시 발급받는다
 
-문제는 Refresh Token도 탈취될 수 있다는 것
+그런데 Refresh Token도 훔쳐갈 수 있다
 
-Rotation은 이 문제에 대한 답이다
+그래서 쓰는 게 Rotation이다
 
 갱신할 때마다 새 Refresh Token을 발급하고 구 토큰은 즉시 무효화한다
 
 이미 무효화된 토큰으로 재요청이 오면 그 자체가 탈취 신호고, 전체 세션을 무효화하는 근거가 된다
 
-## 용어 정리
+## 자주 나오는 말
 
 - Access Token: TTL 15분짜리 요청 인증용 토큰, stateless라 DB 조회 없이 서명만 검증
 - Refresh Token: TTL 7일짜리 재발급용 토큰, DB에 저장하고 사용 즉시 삭제
@@ -34,7 +34,7 @@ Rotation은 이 문제에 대한 답이다
 
 ## 어떻게 동작하나
 
-정상 흐름은 단순하다
+평소에는 이렇게 돈다
 
 클라이언트가 `/auth/refresh`를 호출하면 서버는 기존 RT(RT1)를 삭제하고 새 AT2/RT2를 발급한다
 
@@ -44,7 +44,7 @@ Rotation은 이 문제에 대한 답이다
 
 이 에러를 탈취 신호로 해석해서 `AUTH_INVALID_REFRESH_TOKEN` 예외로 변환하고, 해당 userId의 모든 RT를 삭제한다
 
-### Token Pair 생성
+### 토큰 두 개를 같이 만든다
 
 ```typescript
 async generateTokenPair(userId: string): Promise<TokenPair> {
@@ -74,7 +74,7 @@ async generateTokenPair(userId: string): Promise<TokenPair> {
 }
 ```
 
-### Rotation — delete-first로 TOCTOU 제거
+### 확인하지 않고 바로 지운다 (TOCTOU 방지)
 
 ```typescript
 // delete + create 원자성 보장, 빠지면 delete 성공 후 create 실패 시 영구 로그아웃
@@ -105,7 +105,7 @@ findUnique로 먼저 확인하고 delete하는 방식은 그 사이에 다른 �
 
 delete부터 시도하고 결과로 존재 여부를 판단하는 쪽이 이 경합을 없앤다
 
-### 탈취 감지 후 세션 무효화는 트랜잭션 바깥에서
+### 세션 무효화는 트랜잭션 바깥에서 한다
 
 ```typescript
 async rotateRefreshToken(oldToken: string): Promise<TokenPair> {
@@ -149,7 +149,7 @@ private async invalidateSessionsFromToken(token: string, ignoreExpiration = fals
 
 `rotate()` 안에서 예외가 던져지면 트랜잭션이 롤백되는데, 세션 무효화까지 같은 트랜잭션 안에 있으면 보안 조치 자체가 롤백되어 DB에 반영되지 않는다
 
-### httpOnly Cookie로 Refresh Token 전달
+### Refresh Token은 httpOnly Cookie로 보낸다
 
 ```typescript
 buildRefreshCookieOptions() {
@@ -169,9 +169,9 @@ buildRefreshCookieOptions() {
 
 대신 `none`을 쓰려면 `secure: true`가 반드시 같이 있어야 한다
 
-## 클라이언트 토큰 저장 전략
+## 브라우저에서는 토큰을 어디에 둘까
 
-Access Token을 브라우저 어디에 저장하느냐에 따라 공격 표면이 달라진다
+어디에 두느냐에 따라 막을 수 있는 공격이 다르다
 
 | 저장소 | XSS 취약 | CSRF 취약 |
 |--------|---------|---------|
@@ -184,13 +184,13 @@ JARVIS는 Access Token을 메모리 변수에, Refresh Token을 httpOnly Cookie�
 
 Access Token은 XSS로 훔칠 수 없고 탭을 닫으면 사라진다
 
-TTL이 15분이라 새로고침 시 `/auth/refresh`로 다시 받으면 되니까 메모리에 두는 쪽의 손해가 적다
+TTL이 15분이라 새로고침 시 `/auth/refresh`로 다시 받으면 되니까 메모리에 둬도 불편할 게 별로 없다
 
 Refresh Token은 JS 접근 자체가 막혀 있고 SameSite 설정으로 CSRF까지 방어한다
 
 localStorage에 Access Token을 저장하면 XSS 한 번으로 장기간 탈취가 가능해서, JARVIS PR #52에서 이 저장 방식을 제거했다
 
-## Gotcha
+## 조심할 것
 
 - `rotate()`에 `@Transactional()` 누락 시 delete 성공 후 create 실패로 영구 로그아웃
 - 세션 무효화를 `rotate()` 트랜잭션 안에 두면, 롤백 시 보안 조치도 함께 취소
@@ -198,4 +198,6 @@ localStorage에 Access Token을 저장하면 XSS 한 번으로 장기간 탈취�
 - `sameSite: 'none'`은 반드시 `secure: true`와 세트
 - `findOrCreateUserFromGoogle`은 `@Transactional()` 없이 P2002 catch 후 재쿼리, 트랜잭션 안에서는 PostgreSQL이 aborted 상태라 재쿼리 자체가 불가능
 
-Rotation 자체는 갱신할 때마다 토큰을 바꾸는 단순한 아이디어인데, 탈취 감지와 트랜잭션 경계를 같이 설계해야 실제로 안전해진다
+토큰을 매번 바꾸는 것만으로는 부족하다
+
+훔친 토큰을 어떻게 알아챌지, 트랜잭션을 어디서 끊을지까지 같이 정해야 한다

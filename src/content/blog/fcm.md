@@ -11,17 +11,17 @@ phase: "alert"
 
 ## 왜 필요한가
 
-서버에서 앱으로 직접 TCP 연결을 유지하는 방식은 배터리 소모가 크고 iOS에서는 애초에 막혀있다
+서버가 앱과 계속 연결을 유지하면 배터리를 많이 쓰고, iOS에서는 애초에 막혀있다
 
 그래서 백그라운드 푸시는 각 OS가 제공하는 공식 채널을 거쳐야 한다
 
 Android는 FCM, iOS는 APNs
 
-FCM(Firebase Cloud Messaging)은 이 둘을 하나의 인터페이스로 묶어주는 Google의 크로스 플랫폼 메시징 서비스다
+FCM(Firebase Cloud Messaging)은 이 둘에 같은 방법으로 보낼 수 있게 해주는 Google 서비스다
 
 Android는 FCM이 직접 처리하고 iOS는 FCM이 APNs로 다시 브릿지한다
 
-용어 몇 개만 짚고 가면
+자주 나오는 말은 이 정도
 
 - FCM: Google의 푸시 알림 인프라, Android 직접 처리 iOS는 APNs 브릿지
 - APNs: Apple의 푸시 알림 인프라, iOS/macOS 전용
@@ -30,8 +30,6 @@ Android는 FCM이 직접 처리하고 iOS는 FCM이 APNs로 다시 브릿지한�
 - Silent Push: 화면에 안 보이는 푸시, 백그라운드 데이터 동기화용
 
 ## 어떻게 동작하나
-
-흐름은 이렇다
 
 앱이 실행되면 Device Token을 발급받아 서버에 등록한다 (`POST /devices`)
 
@@ -118,7 +116,7 @@ private buildMessage(token: string, platform: Platform, payload: FcmPayload): Me
 }
 ```
 
-주요 차이는 세 가지
+다른 곳은 세 군데
 
 | | iOS | Android |
 |--|-----|---------|
@@ -196,6 +194,6 @@ iOS 알림이 안 온다면 코드보다 먼저 Firebase 콘솔의 APNs 인증�
 
 `send()` 내부에서 토큰 만료를 미리 삼켜서 이 위험을 줄였지만, 네트워크 에러처럼 진짜 예외가 섞이면 `allSettled`나 개별 try/catch가 더 안전하다
 
-기기 등록 타이밍도 놓치기 쉬운 지점이다
+기기를 언제 등록하는지도 봐야 한다
 
 앱 최초 실행 시 토큰을 발급받아 서버에 등록하는데, 이 등록이 끝나기 전에 알림을 보내려 하면 기기 목록이 비어있어서 아무 데도 안 간다

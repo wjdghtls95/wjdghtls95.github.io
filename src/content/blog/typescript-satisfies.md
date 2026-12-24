@@ -6,7 +6,7 @@ tags: ["TypeScript"]
 rewritten: true
 ---
 
-객체에 타입을 붙이는 방법은 크게 두 가지다. 타입 선언(: Type)이나 단언(as Type). 둘 다 쓰다 보면 어느 순간 "분명히 배열인데 왜 .map()을 못 쓰지?"라는 상황을 만난다.
+객체에 타입을 붙이는 방법은 크게 두 가지다. 타입 선언(: Type)과 단언(as Type). 그런데 둘 다 분명히 배열을 넣었는데 `.map()`이 안 되는 경우가 생긴다
 
 ## 타입 선언이 추론을 덮어쓴다
 
@@ -23,11 +23,11 @@ palette.red.map(x => x);     // ❌ string | number[] 타입이라 배열 메서
 palette.green.toUpperCase(); // ❌ 같은 이유
 ```
 
-`red`가 실제로 `number[]`인데도 타입 선언이 `string | number[]`로 넓혀버린다. 타입 검사는 통과했지만 추론 정보는 사라졌다.
+`red`가 실제로 `number[]`인데도 타입 선언이 `string | number[]`로 넓혀버린다. 타입 검사는 통과했지만 추론 정보는 사라졌다
 
 ## as는 검사도 안 한다
 
-`as`는 더 심하다. 검사 자체를 건너뛴다.
+`as`는 더 심하다. 검사 자체를 건너뛴다
 
 ```ts
 // ❌ green, blue 키가 없는데도 컴파일 오류 없음
@@ -45,11 +45,11 @@ const palette = {
 palette.red.map(x => x); // ❌ Property 'map' does not exist on type 'string | number[]'
 ```
 
-타입이 맞지 않아도 컴파일러가 그냥 믿어준다. "내가 더 잘 알아"라고 강요하는 것에 가깝다.
+타입이 맞지 않아도 컴파일러가 그냥 믿어준다
 
-## satisfies — 검사하고, 추론은 유지
+## satisfies는 검사만 하고 타입은 그대로 둔다
 
-TypeScript 4.9에서 추가된 `satisfies` 연산자는 두 가지를 동시에 한다.
+TypeScript 4.9에서 추가된 `satisfies` 연산자는 두 가지를 동시에 한다
 
 ```ts
 const palette = {
@@ -75,7 +75,7 @@ palette.green.toUpperCase(); // ✅ string으로 추론됨
 
 ## 실제로 쓰는 경우
 
-config 객체나 테마처럼 값마다 타입이 다른 구조에서 특히 유용하다.
+config 객체나 테마처럼 값마다 타입이 다른 구조에서 쓰기 좋다
 
 ```ts
 type ThemeKey = "primary" | "secondary" | "danger";
@@ -90,4 +90,4 @@ theme.primary.rgb.length;         // ✅ number[]로 추론됨
 theme.danger.hex.startsWith("#"); // ✅ string으로 추론됨
 ```
 
-`as`를 쓰고 싶은 상황이라면 대부분 `satisfies`로 대체할 수 있다. 타입 안전성도 챙기고, 각 값의 구체적인 타입도 그대로 쓸 수 있다.
+`as`를 쓰고 싶은 상황이라면 대부분 `satisfies`로 대체할 수 있다. 틀린 값은 잡아주고, 값마다 원래 타입도 그대로 쓸 수 있다

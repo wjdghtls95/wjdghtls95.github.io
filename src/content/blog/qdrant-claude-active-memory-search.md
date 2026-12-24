@@ -18,11 +18,11 @@ phase: "memory"
 → "음식 선호" 쿼리가 아니라서 검색 결과가 최적이 아님
 ```
 
-검색할지 말지, 뭘 검색할지를 Claude가 직접 정하지 않고 코드가 유저 메시지를 그대로 쿼리로 써버리는 게 문제다
+검색할지 말지, 뭘 검색할지를 Claude가 정하지 않는다. 코드가 유저 메시지를 그대로 쿼리로 써버린다
 
-JARVIS는 이 부분을 Anthropic Tool Use로 채웠다
+JARVIS는 이 판단을 Claude에게 맡겼다
 
-Claude가 "메모리가 필요한가"부터 "어떤 키워드로 검색할까"까지 직접 판단하고, 실제 벡터 검색은 Qdrant가 실행하는 구조다
+메모리가 필요한지, 어떤 키워드로 찾을지를 Claude가 Tool Use로 알려주면 검색은 Qdrant가 한다
 
 ## 어떻게 동작하나
 
@@ -35,11 +35,11 @@ Claude가 "메모리가 필요한가"부터 "어떤 키워드로 검색할까"�
 | 실제 의미 기반 검색 실행 | Qdrant |
 | 검색 결과를 Claude에게 전달 | tool_result |
 
-흐름은 2라운드다
+Claude를 두 번 부른다
 
-- Round 1 — Claude에게 tool 스펙을 전달, Claude가 필요하다고 판단하면 `tool_use` 이벤트로 검색 쿼리를 반환
+- Round 1: Claude에게 tool 스펙을 전달, Claude가 필요하다고 판단하면 `tool_use` 이벤트로 검색 쿼리를 반환
 - 서버가 그 쿼리로 Qdrant 벡터 검색 실행
-- Round 2 — 검색 결과를 `tool_result`로 Claude에게 다시 전달, 최종 답변 생성
+- Round 2: 검색 결과를 `tool_result`로 Claude에게 다시 전달, 최종 답변 생성
 
 ### Tool 정의
 
@@ -66,7 +66,7 @@ SEARCH_MEMORY_TOOL: dict = {
 }
 ```
 
-### Round 1 — tool_use 이벤트 받기
+### Round 1에서 tool_use 이벤트 받기
 
 ```python
 async with claude.messages.stream(
@@ -111,7 +111,7 @@ results = await qdrant.query_points(
 # → ["삼겹살 좋아함", "단골 고깃집 있음", "매운 음식 선호"]
 ```
 
-### Round 2 — 검색 결과 다시 넣기
+### Round 2에 검색 결과 다시 넣기
 
 ```python
 round2_messages = base_messages + [
@@ -189,7 +189,7 @@ Round 1에서 받은 id를 그대로 재사용해야지, 새로 생성하면 안
 
 둘 다 같은 Qdrant 컬렉션을 검색하기 때문인데, messages를 조립할 때 memory_id 기준으로 중복 제거하는 단계가 필요하다
 
-용어 정리
+위에서 나온 말들
 
 - search_memory: 함수 이름은 임의, Claude는 description을 읽고 호출 여부를 판단
 - tool_use_id: Round 1의 tool_use와 Round 2의 tool_result를 연결하는 식별자
