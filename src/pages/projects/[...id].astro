@@ -46,6 +46,13 @@ const { Content, headings } = await render(project);
         {project.data.title}
       </h1>
       {
+        project.data.status && (
+          <p class="text-sm font-medium text-accent">
+            {{ "in-progress": "진행 중", paused: "잠시 멈춤", done: "완료", archived: "보관" }[project.data.status]}
+          </p>
+        )
+      }
+      {
         (project.data.demoURL || project.data.repoURL) && (
           <nav class="flex gap-1">
             {project.data.demoURL && (

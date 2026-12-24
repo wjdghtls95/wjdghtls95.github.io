@@ -9,17 +9,25 @@ results:
     label: "공개한 플러그인"
   - value: "193개"
     label: "통과한 자동 테스트 (2026년 11월 CI 기준)"
-flow:
-  - "Claude가 소스 파일을 고치려고 한다"
-  - "훅이 이번 답변에 작업 등급 선언이 있는지 확인한다"
-  - "선언이 없으면 수정을 막고, 해야 할 일을 Claude에게 알려 준다"
-  - "등급을 밝히고 다시 시도하면 수정이 진행된다"
 repoURL: "https://github.com/wjdghtls95/claude-code-kit"
 ---
 
-## 실제로 막는 모습
+## 쓰면 무엇이 나오나
 
-`quality-guard` 훅에 "선언 없이 고치려는 상황"을 예시로 넣고 실행한 출력의 앞부분
+- **quality-guard**: Claude가 계획을 밝히지 않고 코드를 고치려 할 때<br>→ 수정이 막히고, 먼저 할 일이 안내됨
+- **code-review**: PR을 검토할 때<br>→ 네 관점의 지적을 합친 보고서 하나. 지적마다 파일 위치와 처리 방법 표시
+- **git-workflow**: 작업을 올릴 때<br>→ 확인받은 커밋과 PR. 머지 뒤에는 브랜치까지 정리
+- **session-handoff**: 작업을 멈추거나 이어 갈 때<br>→ 한 일 요약, 다음 세션의 첫 작업
+- **lookup**: 라이브러리나 최신 정보를 물을 때<br>→ 설치된 버전에 맞춘 답. 출처와 확인하지 못한 점 표시
+- **decision-log**: 결정하거나 일을 미룰 때<br>→ 결정 문서, 미룬 일과 다시 꺼낼 조건
+
+필요한 것만 골라 설치할 수 있고, 문서는 한국어와 영어로 제공
+
+## 실제 출력
+
+### 계획 없이 고치려 하면 막는다
+
+`quality-guard` 훅에 예시 상황을 넣고 실행한 출력의 앞부분
 
 ```text
 [quality-guard] no tier declaration found in this turn for src/order.ts
@@ -30,15 +38,29 @@ Declare a tier in your reply before editing source files:
   [C] docs / meta files -> one-line reason
 ```
 
-이때 종료 코드는 2(차단)이고, 답변에 `[A]` 선언을 넣고 다시 실행하면 0(통과)
+### 내 프로젝트에 설치된 버전을 찾는다
 
-## 무엇이 들어 있나
+`lookup`의 스크립트로 이 블로그의 `astro`를 찾은 결과에서 일부만 옮김
 
-- `quality-guard`: 위험한 변경일수록 더 엄격한 절차를 거치고, 테스트를 먼저 쓰게 하는 장치
-- `code-review`: 변경에 맞는 리뷰 수준을 고르고 PR을 여러 관점에서 검토
-- `git-workflow`: 커밋부터 PR, 머지 후 정리까지의 흐름과 안전 규칙
-- `session-handoff`: 하던 작업을 다음 세션으로 넘기는 진행 기록
-- `lookup`: 설치된 라이브러리 버전과 1차 자료를 확인하게 하는 장치
-- `decision-log`: 결정과 미룬 일이 사라지지 않게 남기는 기록
+```json
+{
+  "package": "astro",
+  "declared": "^5.13.9",
+  "installed": "5.18.2",
+  "links": {
+    "repository": "https://github.com/withastro/astro",
+    "homepage": "https://astro.build"
+  }
+}
+```
 
-필요한 플러그인만 골라 설치할 수 있고, 문서는 한국어와 영어로 제공
+## 지금 만들고 있는 것
+
+**project start (가칭)**: 새 프로젝트를 시작할 때 첫 결정을 함께 해 주는 플러그인. 준비 중이라 아직 설치할 수 없음
+
+- 무엇을 만드는지 하나씩 묻고, 프로젝트가 무너질 만한 위험부터 확인
+- 언어, DB, 로그인, 서버를 이유와 대안까지 붙여 추천
+- 사용자가 확정한 뒤에만 세팅 시작
+- 나오는 것: 결정 문서, 바로 실행되는 프로젝트 뼈대(린트와 테스트 포함), 첫 작업 하나
+
+지금은 최소 기능을 만들어 가상 사용자로 시험한 단계. 동작은 FastAPI에서만 확인했고, 실제 사람이 써 보는 일이 남아 있음
