@@ -57,6 +57,17 @@ const projects = defineCollection({
       value: z.string(),
       label: z.string(),
     })).optional(),
+    // 실제로 돌려서 녹화한 영상. 파일은 public/projects/ 에 둔다
+    demo: z.object({
+      video: z.string(),
+      poster: z.string(),
+      width: z.number(),
+      height: z.number(),
+      alt: z.string(),
+      caption: z.string(),
+    }).optional(),
+    // 작동 순서. 지금 구현되어 있는 것만 적는다
+    flow: z.array(z.string()).optional(),
     phases: z.array(z.object({
       id: z.string(),
       name: z.string(),

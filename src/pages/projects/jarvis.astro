@@ -4,6 +4,7 @@ import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 import BackToPrevious from "@components/BackToPrevious.astro";
 import ProjectResults from "@components/ProjectResults.astro";
+import ProjectDemo from "@components/ProjectDemo.astro";
 import Link from "@components/Link.astro";
 
 const projects = await getCollection("projects");
@@ -63,6 +64,11 @@ const postsByPhase = allPosts.reduce(
       )}
     </div>
 
+    <div class="animate">
+      <ProjectDemo demo={jarvis.data.demo} flow={jarvis.data.flow} />
+    </div>
+
+    {phases && <h2 class="animate mb-3 text-lg font-bold text-ink">만든 과정</h2>}
     {phases && (
       <div class="animate space-y-1">
         {phases.map((phase) => {

@@ -6,6 +6,7 @@ import FormattedDate from "@components/FormattedDate.astro";
 import { readingTime } from "@lib/utils";
 import BackToPrevious from "@components/BackToPrevious.astro";
 import ProjectResults from "@components/ProjectResults.astro";
+import ProjectDemo from "@components/ProjectDemo.astro";
 import Link from "@components/Link.astro";
 import TableOfContents from "@components/TableOfContents.astro";
 
@@ -62,6 +63,9 @@ const { Content, headings } = await render(project);
         )
       }
       <ProjectResults results={project.data.results} />
+    </div>
+    <div class="animate">
+      <ProjectDemo demo={project.data.demo} flow={project.data.flow} />
     </div>
     <TableOfContents headings={headings} />
     <article class="animate">

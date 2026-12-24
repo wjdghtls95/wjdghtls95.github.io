@@ -182,3 +182,7 @@ scripts/
   register-quiz.py    ← KV + Telegram 핸들러
 ~/Documents/projects/quiz-bot/  ← Cloudflare Worker (퀴즈봇)
 ```
+
+## 프로젝트에 작동 영상 넣기
+
+`public/projects/` 에 mp4 와 첫 화면 이미지(jpg)를 두고, `src/content/projects/<이름>.md` 의 `demo` 에 경로·크기·설명을 적는다. 작동 순서는 `flow` 에 한 줄씩 적는다. 실제로 실행해 녹화한 것만 쓰고, 개인 정보가 보이지 않는지 확인한다.

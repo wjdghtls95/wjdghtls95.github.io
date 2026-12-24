@@ -3,6 +3,18 @@ title: "stage3d-ai-cinema"
 description: "AI 영상을 만들기 전에 카메라와 인물 위치를 3D로 먼저 맞춰 보는 로컬 도구"
 date: "2026-12-15"
 stack: ["Three.js", "Python"]
+demo:
+  video: "/projects/stage3d-ai-cinema.mp4"
+  poster: "/projects/stage3d-ai-cinema.jpg"
+  width: 1180
+  height: 640
+  alt: "3D 바 장면을 평면도와 여러 카메라 구도로 바꿔 보고 인물 동작을 재생하는 화면 녹화"
+  caption: "저장소에 들어 있는 예시 장면을 실제로 실행해 녹화 (소리 없음, 15초)"
+flow:
+  - "공간, 인물, 카메라 위치를 장면 파일(JSON)에 적는다"
+  - "평면도와 카메라별 구도를 3D로 확인한다"
+  - "5초 또는 10초 동작을 재생해 움직임을 맞춰 본다"
+  - "사람이 구도를 승인하면 그 장면을 기준으로 AI 영상을 만든다"
 repoURL: "https://github.com/wjdghtls95/stage3d-ai-cinema"
 ---
 

@@ -61,8 +61,10 @@ const current = phases.find((p) => p.status === "in-progress");
     {stack?.join(", ")}
   </p>
   {
-    postCount > 0 && (
-      <p class="mt-1 text-sm font-medium text-accent">관련 글 {postCount}개</p>
+    (project.data.demo || postCount > 0) && (
+      <p class="mt-1 text-sm font-medium text-accent">
+        {[project.data.demo && "작동 영상", postCount > 0 && `관련 글 ${postCount}개`].filter(Boolean).join(", ")}
+      </p>
     )
   }
 </a>
