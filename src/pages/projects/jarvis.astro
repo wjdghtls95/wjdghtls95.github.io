@@ -3,13 +3,14 @@ import { getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 import BackToPrevious from "@components/BackToPrevious.astro";
+import ProjectResults from "@components/ProjectResults.astro";
 import Link from "@components/Link.astro";
 
 const projects = await getCollection("projects");
 const jarvis = projects.find((p) => p.id === "jarvis");
 if (!jarvis) return Astro.redirect("/projects");
 
-const { title, description, status, stack, phases } = jarvis.data;
+const { title, description, status, stack, results, phases } = jarvis.data;
 
 const allPosts = await getCollection("blog", ({ data }) => !data.draft && data.project === "jarvis");
 
@@ -50,6 +51,7 @@ const postsByPhase = allPosts.reduce(
         )}
       </div>
       <p class="text-muted">{description}</p>
+      <ProjectResults results={results} />
       {stack && (
         <div class="flex flex-wrap gap-1.5">
           {stack.map((s) => (

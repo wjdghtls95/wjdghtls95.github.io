@@ -4,6 +4,11 @@ description: "AI에게 코딩을 맡길 때 필요한 안전장치와 작업 순
 date: "2026-11-19"
 status: "in-progress"
 stack: ["Python", "Claude Code"]
+results:
+  - value: "6개"
+    label: "공개한 플러그인"
+  - value: "193개"
+    label: "통과한 자동 테스트 (2026년 11월 CI 기준)"
 repoURL: "https://github.com/wjdghtls95/claude-code-kit"
 ---
 

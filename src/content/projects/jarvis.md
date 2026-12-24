@@ -4,6 +4,9 @@ description: "장기 기억을 가진 개인 AI 어시스턴트. 캘린더·루�
 date: "2026-06-01"
 status: "paused"
 stack: ["NestJS", "Next.js", "Claude API", "Qdrant", "BullMQ", "PostgreSQL", "Redis", "FastAPI"]
+results:
+  - value: "7.5% 대 0%"
+    label: "로컬 모델 두 개를 질문 200개로 비교했을 때, 답변에 중국어가 섞인 비율 (2026년 11월)"
 phases:
   - id: "setup"
     name: "설계 + 환경 구성"

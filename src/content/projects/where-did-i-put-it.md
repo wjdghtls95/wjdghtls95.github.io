@@ -4,6 +4,9 @@ description: "오래 안 건드릴 물건을 어디에 뒀는지 사진과 이�
 date: "2026-12-09"
 status: "in-progress"
 stack: ["TypeScript", "IndexedDB", "Service Worker"]
+results:
+  - value: "1,252개"
+    label: "통과한 자동 테스트 (2026년 12월 CI 기준)"
 repoURL: "https://github.com/wjdghtls95/where-did-i-put-it"
 ---
 

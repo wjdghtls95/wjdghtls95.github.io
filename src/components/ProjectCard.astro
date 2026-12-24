@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import ProjectResults from "@components/ProjectResults.astro";
 
 type Props = {
   project: CollectionEntry<"projects">;
@@ -7,7 +8,7 @@ type Props = {
 };
 
 const { project, postCount } = Astro.props;
-const { title, description, status, stack, phases = [] } = project.data;
+const { title, description, status, stack, results, phases = [] } = project.data;
 const statusLabel = { "in-progress": "진행 중", paused: "잠시 멈춤", done: "완료", archived: "보관" };
 const doneCount = phases.filter((p) => p.status === "done").length;
 const current = phases.find((p) => p.status === "in-progress");
@@ -32,6 +33,7 @@ const current = phases.find((p) => p.status === "in-progress");
     }
   </div>
   <p class="mt-2 leading-relaxed">{description}</p>
+  <ProjectResults results={results} />
 
   {
     phases.length > 0 && (

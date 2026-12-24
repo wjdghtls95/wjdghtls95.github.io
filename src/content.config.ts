@@ -52,6 +52,11 @@ const projects = defineCollection({
     repoURL: z.string().optional(),
     status: z.enum(["in-progress", "paused", "done", "archived"]).optional(),
     stack: z.array(z.string()).optional(),
+    // 직접 잰 값만 적는다. label 에 무엇을 언제/어떤 조건에서 쟀는지 함께 쓴다
+    results: z.array(z.object({
+      value: z.string(),
+      label: z.string(),
+    })).optional(),
     phases: z.array(z.object({
       id: z.string(),
       name: z.string(),
