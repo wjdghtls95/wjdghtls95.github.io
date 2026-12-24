@@ -2,7 +2,7 @@ import type { Metadata, Site, Socials } from "@types";
 
 export const SITE: Site = {
   TITLE: "Dev Archive",
-  DESCRIPTION: "백엔드 개발자가 서비스를 만들면서 부딪힌 문제와 정리한 개념을 남기는 기록",
+  DESCRIPTION: "백엔드 개발자가 만들다 막힌 것, 공부한 것을 적어 두는 블로그",
   EMAIL: "wjdghtls11@gmail.com",
   NUM_POSTS_ON_HOMEPAGE: 5,
   NUM_PROJECTS_ON_HOMEPAGE: 4,
@@ -10,28 +10,28 @@ export const SITE: Site = {
 
 export const HOME: Metadata = {
   TITLE: "필요한 걸 직접 만드는 백엔드 개발자",
-  DESCRIPTION: "백엔드 개발자가 서비스를 만들면서 부딪힌 문제와 정리한 개념을 남기는 기록",
+  DESCRIPTION: "백엔드 개발자가 만들다 막힌 것, 공부한 것을 적어 두는 블로그",
 };
 
 // 홈 소개에 거는 대표 글. id 는 src/content/blog 의 파일 이름
 export const HIGHLIGHTS = [
   {
     id: "durable-object",
-    problem: "승인 버튼을 두 사람이 동시에 누를 때",
+    problem: "승인 버튼을 두 사람이 동시에 누르면?",
     solution:
-      "요청을 객체 하나로 모아, 대기 중인지 확인하고 승인하는 일을 한 자리에서 끝냅니다.",
+      "요청을 Durable Object 하나로 모아서 두 번 승인되지 않게 하는 방법입니다.",
   },
   {
     id: "jarvis-memory-tier",
-    problem: "AI가 정작 중요한 기억을 빠뜨릴 때",
+    problem: "AI가 내 이름을 까먹는다",
     solution:
-      "기억을 3단계로 나눠, 핵심 정보는 검색 순위와 상관없이 항상 전달되게 했습니다.",
+      "기억이 쌓이니 중요한 정보가 검색에서 밀렸습니다. 그래서 기억을 세 단계로 나눴습니다.",
   },
   {
     id: "rate-limiting",
-    problem: "서버가 멈춘 순간, 사용자가 영구 차단될 수 있을 때",
+    problem: "서버가 하필 그때 죽으면 사용자가 영영 차단된다",
     solution:
-      "Redis 명령 사이의 틈을 테스트로 먼저 찾고, 만료 시간이 빠질 수 없는 순서로 바꿨습니다.",
+      "Redis 명령 두 개 사이에서 생기는 문제입니다. 테스트로 찾고 순서를 바꿔서 막았습니다.",
   },
 ];
 
