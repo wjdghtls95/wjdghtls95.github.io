@@ -2,7 +2,7 @@
 title: "도메인 설계 — 어떤 기준으로 모듈을 나눠야 하는가"
 description: "NestJS 모듈을 도메인 단위로 나누고, 단방향 의존성과 이벤트·큐로 순환 참조를 피하는 기준 정리"
 date: "2026-10-26"
-tags: ["아키텍처"]
+tags: ["아키텍처", "NestJS"]
 qa_done: true
 rewritten: true
 ---

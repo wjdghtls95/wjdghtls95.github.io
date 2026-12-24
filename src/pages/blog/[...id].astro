@@ -84,7 +84,7 @@ const jsonld = {
 <Layout title={post.data.title} description={post.data.description} type="article" jsonld={jsonld}>
   <Container>
     <div class="animate">
-      <BackToPrevious href="/blog">Back to blog</BackToPrevious>
+      <BackToPrevious href="/blog">글 목록</BackToPrevious>
     </div>
     <div class="my-10 space-y-1">
       <div class="animate flex items-center gap-1.5">
@@ -98,16 +98,16 @@ const jsonld = {
           </div>
         )}        
       </div>
-      <h1 class="animate text-3xl font-semibold text-black dark:text-white">
+      <h1 class="animate text-2xl leading-snug font-bold text-ink text-balance sm:text-3xl sm:leading-snug">
         {post.data.title}
       </h1>
       {
         post.data.tags && post.data.tags?.length > 0 ? (
-          <div class="animate flex gap-2 pt-1">
+          <div class="animate flex flex-wrap gap-2 pt-3">
             {post.data.tags.map((tag) => (
               <a
                 href={`/tags/${tag}`}
-                class="rounded-sm border border-black/15 px-2 py-1 text-sm transition-colors duration-300 ease-in-out hover:bg-black/5 hover:text-black focus-visible:bg-black/5 focus-visible:text-black dark:border-white/20 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:bg-white/5 dark:focus-visible:text-white"
+                class="rounded-full border border-line bg-surface px-3 py-1 text-sm transition-colors duration-200 hover:border-accent hover:text-accent"
               >
                 {tag}
               </a>

@@ -2,7 +2,7 @@
 title: "Qdrant 유사도 임계값 — score, contradiction, dedup 세 기준이 하는 일"
 description: "코사인 유사도 하나로 관련성, 모순, 중복까지 판단하려면 threshold를 목적별로 나눠야 하는 이유"
 date: "2026-09-21"
-tags: ["AI"]
+tags: ["AI", "데이터베이스"]
 qa_done: true
 rewritten: true
 ---

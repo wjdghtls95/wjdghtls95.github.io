@@ -2,7 +2,7 @@
 title: "Discord 봇, 웹후크, 슬래시 명령, Intent"
 description: "Discord에 글을 쓰고 읽고 버튼을 받는 세 가지 방법의 차이와 Intent, 멘션, 3초 제한에서 걸리는 지점"
 date: "2026-12-24"
-tags: ["데이터베이스"]
+tags: ["외부연동"]
 qa_done: true
 rewritten: true
 ---

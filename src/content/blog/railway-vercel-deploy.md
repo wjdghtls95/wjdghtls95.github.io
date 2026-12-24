@@ -2,7 +2,7 @@
 title: "Railway + Vercel 배포 — NestJS + Next.js 실전 배포 가이드"
 description: "NestJS는 Railway, Next.js는 Vercel로 나눠 배포할 때 만나는 502, 빌드 실패, Redis TLS 함정 정리"
 date: "2026-10-19"
-tags: ["데이터베이스"]
+tags: ["인프라", "NestJS"]
 qa_done: true
 rewritten: true
 ---

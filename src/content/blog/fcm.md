@@ -2,7 +2,7 @@
 title: "FCM 푸시 알림 — 서버에서 모바일까지 알림 보내기"
 description: "iOS는 APNs 브릿지를 타고 Android는 직접 붙는 FCM 구조와 토큰 만료 처리 패턴"
 date: "2026-09-05"
-tags: ["BullMQ"]
+tags: ["외부연동", "BullMQ"]
 qa_done: true
 rewritten: true
 project: "jarvis"

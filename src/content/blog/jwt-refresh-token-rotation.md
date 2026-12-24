@@ -2,7 +2,7 @@
 title: "JWT Refresh Token Rotation — 왜 필요하고 어떻게 구현하나"
 description: "탈취된 Refresh Token이 재사용되는 순간을 감지해서 전체 세션을 무효화하는 구현 정리"
 date: "2026-08-24"
-tags: ["인증"]
+tags: ["인증", "보안"]
 qa_done: true
 rewritten: true
 project: "jarvis"

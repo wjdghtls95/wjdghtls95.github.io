@@ -2,7 +2,7 @@
 title: "데이터와 명령 구분 — AI가 읽은 글 속 지시를 따르면 안 되는 이유"
 description: "프롬프트 주입을 막는 첫 원칙, 읽은 내용은 명령이 아니라 데이터라는 구분과 구조적 방어"
 date: "2026-12-19"
-tags: ["AI"]
+tags: ["AI", "보안"]
 qa_done: true
 rewritten: true
 ---

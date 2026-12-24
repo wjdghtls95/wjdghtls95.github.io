@@ -27,21 +27,21 @@ const allTags = [...new Set(data.flatMap((post) => post.data.tags || []))].sort(
 ---
 
 <Layout title={BLOG.TITLE} description={BLOG.DESCRIPTION}>
-  <div class="mx-auto max-w-3xl px-3">
-    <div class="flex gap-10">
+  <div class="mx-auto max-w-3xl px-4">
+    <div class="flex flex-col gap-8 md:flex-row md:gap-10">
       <!-- Left sidebar: tags -->
-      <aside class="animate w-40 shrink-0 pt-1" data-pagefind-ignore>
-        <div class="sticky top-8">
-          <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-black/40 dark:text-white/40">
-            Categories
+      <aside class="animate shrink-0 pt-1 md:w-40" data-pagefind-ignore>
+        <div class="md:sticky md:top-24">
+          <p class="mb-3 text-sm font-semibold text-ink">
+            태그
           </p>
-          <ul class="space-y-1">
+          <ul class="flex flex-wrap gap-x-1 gap-y-1 md:block md:space-y-1">
             <li>
               <a
                 href="/blog"
-                class="block rounded px-2 py-1 text-sm transition-colors duration-200 hover:bg-black/5 dark:hover:bg-white/5"
+                class="block rounded px-2 py-1 text-sm transition-colors duration-200 hover:bg-accent-soft hover:text-accent"
               >
-                All <span class="text-xs text-black/40 dark:text-white/40">({data.length})</span>
+                전체 <span class="text-xs text-muted tabular-nums">({data.length})</span>
               </a>
             </li>
             {
@@ -51,9 +51,9 @@ const allTags = [...new Set(data.flatMap((post) => post.data.tags || []))].sort(
                   <li>
                     <a
                       href={`/tags/${tag}`}
-                      class="block rounded px-2 py-1 text-sm transition-colors duration-200 hover:bg-black/5 dark:hover:bg-white/5"
+                      class="block rounded px-2 py-1 text-sm transition-colors duration-200 hover:bg-accent-soft hover:text-accent"
                     >
-                      {tag} <span class="text-xs text-black/40 dark:text-white/40">({count})</span>
+                      {tag} <span class="text-xs text-muted tabular-nums">({count})</span>
                     </a>
                   </li>
                 );
@@ -71,7 +71,7 @@ const allTags = [...new Set(data.flatMap((post) => post.data.tags || []))].sort(
               {
                 years.map((year) => (
                   <section class="animate space-y-4">
-                    <div class="font-semibold text-black dark:text-white">
+                    <div class="font-semibold text-ink">
                       {year}
                     </div>
                     <div>

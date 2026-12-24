@@ -2,7 +2,7 @@
 title: "NestJS Config Pattern — 환경변수를 타입 안전하게 관리하는 법"
 description: "registerAs와 @Inject로 환경변수에 타입을 입혀서 오타를 컴파일 타임에 잡는 방법"
 date: "2026-09-11"
-tags: ["NestJS"]
+tags: ["NestJS", "TypeScript"]
 qa_done: true
 rewritten: true
 ---

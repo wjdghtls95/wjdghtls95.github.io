@@ -27,28 +27,28 @@ const postsByPhase = allPosts.reduce(
 <Layout title={title} description={description}>
   <Container>
     <div class="animate">
-      <BackToPrevious href="/projects">Back to projects</BackToPrevious>
+      <BackToPrevious href="/projects">프로젝트 목록</BackToPrevious>
     </div>
 
     <div class="animate my-10 space-y-4">
       <div class="flex items-center gap-3">
-        <h1 class="text-2xl font-semibold text-black dark:text-white">{title}</h1>
+        <h1 class="text-2xl font-semibold text-ink">{title}</h1>
         {status === "in-progress" && (
-          <span class="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-            In Progress
+          <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">
+            진행 중
           </span>
         )}
         {status === "done" && (
-          <span class="rounded-full bg-black/5 px-2.5 py-0.5 text-xs font-medium dark:bg-white/10">
-            Done
+          <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-muted">
+            완료
           </span>
         )}
       </div>
-      <p class="text-black/60 dark:text-white/60">{description}</p>
+      <p class="text-muted">{description}</p>
       {stack && (
         <div class="flex flex-wrap gap-1.5">
           {stack.map((s) => (
-            <span class="rounded border border-black/10 px-2 py-0.5 text-xs dark:border-white/15">
+            <span class="rounded border border-line px-2 py-0.5 text-xs ">
               {s}
             </span>
           ))}
@@ -62,22 +62,22 @@ const postsByPhase = allPosts.reduce(
           const posts = postsByPhase[phase.id] ?? [];
           return (
             <div class="group">
-              <div class="flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-black/3 dark:hover:bg-white/3">
-                <span class={`mt-1 size-2 shrink-0 rounded-full ${phase.status === "done" ? "bg-black dark:bg-white" : phase.status === "in-progress" ? "border border-black/50 dark:border-white/50" : "border border-black/20 dark:border-white/20"}`} />
+              <div class="flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-accent-soft">
+                <span class={`mt-1 size-2 shrink-0 rounded-full ${phase.status === "done" ? "bg-accent" : phase.status === "in-progress" ? "border border-accent" : "border border-line"}`} />
                 <div class="min-w-0 flex-1">
                   <div class="flex items-baseline justify-between gap-2">
                     <a
                       href={`/projects/jarvis/${phase.id}`}
-                      class={`text-sm font-medium transition-colors hover:underline ${phase.status === "done" ? "text-black dark:text-white" : "text-black/50 dark:text-white/40"}`}
+                      class={`text-sm font-medium transition-colors hover:underline ${phase.status === "done" ? "text-ink" : "text-muted"}`}
                     >
                       {phase.name}
                     </a>
                     {phase.date && (
-                      <span class="shrink-0 text-xs text-black/30 dark:text-white/30">{phase.date}</span>
+                      <span class="shrink-0 text-xs text-muted">{phase.date}</span>
                     )}
                   </div>
                   {phase.detail && (
-                    <p class="text-xs text-black/40 dark:text-white/40">{phase.detail}</p>
+                    <p class="text-xs text-muted">{phase.detail}</p>
                   )}
                   {posts.length > 0 && (
                     <ul class="mt-1.5 space-y-0.5">

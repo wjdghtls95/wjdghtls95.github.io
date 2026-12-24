@@ -2,7 +2,7 @@
 title: "Docker — 개발 환경을 코드로 관리하는 법"
 description: "Dockerfile 한 장으로 환경을 고정하는 방법과 pnpm 모노레포, Prisma, Railway 배포에서 만나는 함정 정리"
 date: "2026-10-08"
-tags: ["데이터베이스"]
+tags: ["인프라"]
 qa_done: true
 rewritten: true
 ---

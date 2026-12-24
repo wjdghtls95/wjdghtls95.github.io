@@ -1,0 +1,66 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+type Props = {
+  project: CollectionEntry<"projects">;
+  postCount: number;
+};
+
+const { project, postCount } = Astro.props;
+const { title, description, status, stack, phases = [] } = project.data;
+const statusLabel = { "in-progress": "진행 중", done: "완료", archived: "보관" };
+const doneCount = phases.filter((p) => p.status === "done").length;
+const current = phases.find((p) => p.status === "in-progress");
+---
+
+<a
+  href={`/projects/${project.id}`}
+  class="not-prose group block rounded-lg border border-line bg-surface p-5 transition-colors duration-200 hover:border-accent focus-visible:border-accent sm:p-6"
+>
+  <div class="flex items-center gap-3">
+    <h3
+      class="text-lg font-bold text-ink transition-colors duration-200 group-hover:text-accent"
+    >
+      {title}
+    </h3>
+    {
+      status && (
+        <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">
+          {statusLabel[status]}
+        </span>
+      )
+    }
+  </div>
+  <p class="mt-2 leading-relaxed">{description}</p>
+
+  {
+    phases.length > 0 && (
+      <div class="mt-5">
+        <div class="flex gap-1" aria-hidden="true">
+          {phases.map((phase) => (
+            <span
+              class:list={[
+                "h-1.5 flex-1 rounded-full",
+                phase.status === "done" && "bg-accent",
+                phase.status === "in-progress" && "bg-accent/40",
+                phase.status === "todo" && "bg-line",
+              ]}
+            />
+          ))}
+        </div>
+        <p class="mt-2 text-sm text-muted">
+          {`${phases.length}단계 중 ${doneCount}단계 완료${current ? `, 지금은 ${current.name}` : ""}`}
+        </p>
+      </div>
+    )
+  }
+
+  <p class="mt-4 text-sm text-muted">
+    {stack?.join(", ")}
+  </p>
+  {
+    postCount > 0 && (
+      <p class="mt-1 text-sm font-medium text-accent">관련 글 {postCount}개</p>
+    )
+  }
+</a>

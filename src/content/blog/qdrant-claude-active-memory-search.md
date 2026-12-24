@@ -2,7 +2,7 @@
 title: "Qdrant + Claude — 능동적 메모리 검색 구현하기"
 description: "자동 RAG는 검색 시점과 쿼리를 결정 못한다, Tool Use로 Claude가 직접 판단하게 만든 구조"
 date: "2026-09-02"
-tags: ["AI"]
+tags: ["AI", "데이터베이스", "Python"]
 qa_done: true
 rewritten: true
 project: "jarvis"

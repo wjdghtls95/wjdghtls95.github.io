@@ -2,7 +2,7 @@
 title: "Claude API Tool Use — AI가 직접 함수를 호출하게 만들기"
 description: "Claude API Tool Use — AI가 직접 함수를 호출하게 만들기"
 date: "2026-09-19"
-tags: ["AI"]
+tags: ["AI", "Python"]
 qa_done: true
 rewritten: true
 ---

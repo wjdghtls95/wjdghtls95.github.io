@@ -2,7 +2,7 @@
 title: "BullMQ — Node.js에서 백그라운드 잡 처리하는 법"
 description: "HTTP 응답 후 비동기 작업을 안전하게 처리하는 BullMQ 큐 원리와 JARVIS 실전 패턴 정리"
 date: "2026-09-04"
-tags: ["BullMQ"]
+tags: ["BullMQ", "NestJS"]
 qa_done: true
 rewritten: true
 project: "jarvis"

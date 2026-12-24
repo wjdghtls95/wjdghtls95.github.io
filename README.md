@@ -49,7 +49,7 @@ direct/*.md push → 퀴즈 없이 바로 발행 (devlog용)
 title: "제목"
 description: "설명"
 date: "2026-07-27"
-tags: ["learning", "TypeScript"]   # learning / project / devlog 중 하나 필수
+tags: ["NestJS", "데이터베이스"]     # 1~3개, 허용 목록은 AGENTS.md "태그 규칙"
 study: "학습/TypeScript/파일명.md"  # 선택 — 퀴즈 전 읽어볼 Obsidian 노트 경로
 series: "시리즈명"                   # 선택 — 연속 글일 때
 part: 1                              # 선택 — series와 함께 사용

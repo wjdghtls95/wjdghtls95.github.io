@@ -4,11 +4,46 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* 색 토큰: 라이트/다크 값은 여기서만 바꾼다 */
+:root {
+  --paper: #f6f8f8;
+  --surface: #ffffff;
+  --ink: #14201f;
+  --body: #3d4a49;
+  --muted: #5f6d6b;
+  --line: #d8dfde;
+  --accent: #0b7268;
+  --accent-soft: #e0efed;
+}
+
+.dark {
+  --paper: #111615;
+  --surface: #191f1e;
+  --ink: #eef3f2;
+  --body: #bcc7c5;
+  --muted: #8f9c9a;
+  --line: #2e3836;
+  --accent: #5cc9bb;
+  --accent-soft: #1b322f;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+}
+
 @theme {
-  --font-sans: Geist Sans, ui-sans-serif, system-ui, sans-serif,
-    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-mono: Geist Mono, ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system,
+    BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic',
+    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, 'Pretendard Variable', monospace;
 }
 
 /*
@@ -48,18 +83,18 @@
   body {
     @apply font-sans antialiased;
     @apply flex flex-col;
-    @apply bg-neutral-100 dark:bg-neutral-900;
-    @apply text-black/75 dark:text-white/75;
+    @apply bg-paper text-body;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
   header {
-    @apply fixed left-0 right-0 top-0 z-50 py-6;
-    @apply bg-neutral-100/75 dark:bg-neutral-900/75;
-    @apply saturate-200 backdrop-blur-xs;
+    @apply fixed left-0 right-0 top-0 z-50 py-4;
+    @apply border-b border-line bg-paper/90 backdrop-blur-sm;
   }
 
   main {
-    @apply flex-1 py-32;
+    @apply flex-1 pt-28 pb-24;
   }
 
   footer {
@@ -69,19 +104,20 @@
   article {
     @apply prose prose-neutral max-w-full dark:prose-invert prose-img:mx-auto prose-img:my-auto;
     @apply prose-headings:font-semibold;
-    @apply prose-headings:text-black dark:prose-headings:text-white;
+    @apply prose-headings:text-ink;
+    --tw-prose-body: var(--body);
+    --tw-prose-invert-body: var(--body);
   }
 }
 
 @layer utilities {
   article a {
     @apply font-sans text-current underline underline-offset-[3px];
-    @apply decoration-black/30 dark:decoration-white/30;
+    @apply decoration-accent/50;
     @apply transition-colors duration-300 ease-in-out;
   }
   article a:hover {
-    @apply text-black dark:text-white;
-    @apply decoration-black/50 dark:decoration-white/50;
+    @apply text-accent decoration-accent;
   }
 }
 
@@ -104,7 +140,7 @@ html.scrolled #back-to-top {
 
 /* shiki config */
 pre {
-  @apply border border-black/15 py-5 dark:border-white/20;
+  @apply border border-line py-5;
 }
 
 :root {
@@ -137,13 +173,24 @@ pre {
 
 /* copy code button on codeblocks */
 .copy-code {
-  @apply absolute right-3 top-3 grid size-9 place-content-center rounded-sm border border-black/15 bg-neutral-100 text-center duration-300 ease-in-out dark:border-white/20 dark:bg-neutral-900;
+  @apply absolute right-3 top-3 grid size-9 place-content-center rounded-sm border border-line bg-surface text-center duration-300 ease-in-out;
 }
 
 .copy-code:hover {
-  @apply bg-[#E9E9E9] transition-colors dark:bg-[#232323];
+  @apply border-accent transition-colors;
 }
 
 .copy-code:active {
   @apply scale-90 transition-transform;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate {
+    @apply translate-y-0 opacity-100 transition-none;
+  }
 }

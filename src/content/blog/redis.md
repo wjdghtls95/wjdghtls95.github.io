@@ -2,7 +2,7 @@
 title: "Redis — 캐시 그 이상, 어떻게 쓰는가"
 description: "인메모리 Key-Value 저장소 Redis를 캐시와 BullMQ 잡 저장소로 쓸 때 알아야 할 TTL, TLS, 키 충돌 함정"
 date: "2026-10-27"
-tags: ["데이터베이스"]
+tags: ["데이터베이스", "BullMQ"]
 qa_done: true
 rewritten: true
 ---

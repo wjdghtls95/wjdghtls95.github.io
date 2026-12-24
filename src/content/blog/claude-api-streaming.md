@@ -2,7 +2,7 @@
 title: "Claude API 스트리밍 — SDK 이벤트 구조부터 브라우저 파싱까지"
 description: "공식 문서가 설명 안 하는 SSE 이벤트 타입과, FastAPI·브라우저에서 각각 다르게 처리하는 이유"
 date: "2026-08-29"
-tags: ["AI"]
+tags: ["AI", "Python", "프론트엔드"]
 qa_done: true
 rewritten: true
 phase: "chat"

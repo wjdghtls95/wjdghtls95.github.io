@@ -2,7 +2,7 @@
 title: "SameSite 쿠키와 크로스 도메인 — 배포하면 왜 로그인이 깨지나"
 description: "프론트와 서버가 다른 도메인일 때 쿠키가 안 실리는 이유와 SameSite 분기 처리법"
 date: "2026-08-26"
-tags: ["인증"]
+tags: ["인증", "보안"]
 qa_done: true
 phase: "auth"
 rewritten: true

@@ -2,7 +2,7 @@
 title: "NestJS 트랜잭션 — @Transactional()은 어떻게 동작하나"
 description: "CLS 기반 @Transactional() 데코레이터가 트랜잭션을 전파하는 원리와 경계 설계 주의점"
 date: "2026-09-13"
-tags: ["NestJS"]
+tags: ["NestJS", "데이터베이스"]
 qa_done: true
 rewritten: true
 ---

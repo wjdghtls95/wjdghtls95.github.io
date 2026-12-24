@@ -2,7 +2,7 @@
 title: "NestJS Integration Testing — 진짜 DB로 테스트하는 법"
 description: "AppModule을 한 번만 컴파일하고 트랜잭션 롤백으로 격리하는 통합 테스트 구조"
 date: "2026-09-14"
-tags: ["NestJS"]
+tags: ["NestJS", "데이터베이스"]
 qa_done: true
 rewritten: true
 ---

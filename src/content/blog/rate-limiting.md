@@ -2,7 +2,7 @@
 title: "Redis Rate Limiting 원자성, INCR+EXPIRE의 함정과 SET NX 해결법"
 description: "일일 채팅 한도 카운터가 TTL 없이 영구 잔존하는 버그를 SET NX + INCR 조합으로 막은 과정"
 date: "2026-11-04"
-tags: ["아키텍처"]
+tags: ["데이터베이스", "아키텍처"]
 qa_done: true
 rewritten: true
 ---

@@ -3,14 +3,25 @@ import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 import { SITE, HOME, SOCIALS, AUTHOR } from "@consts";
 import ArrowCard from "@components/ArrowCard.astro";
+import ProjectCard from "@components/ProjectCard.astro";
 import Link from "@components/Link.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 
-const blog = (await getCollection("blog"))
+const allPosts = (await getCollection("blog"))
   .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const latestPosts = allPosts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
+
+// 개념별 바로가기: 글이 많은 순. Project 는 개념이 아니라서 뺀다
+const tagCounts = new Map<string, number>();
+for (const tag of allPosts.flatMap((post) => post.data.tags ?? [])) {
+  if (tag !== "Project") tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+}
+const concepts = [...tagCounts].sort(
+  ([a, x], [b, y]) => y - x || a.localeCompare(b, "ko"),
+);
 
 const projects: CollectionEntry<"projects">[] = (
   await getCollection("projects")
@@ -38,124 +49,99 @@ const jsonld = {
 
 <Layout title={HOME.TITLE} description={HOME.DESCRIPTION} jsonld={jsonld}>
   <Container>
-    <aside data-pagefind-ignore>
-      <h1 class="font-semibold text-black dark:text-white">
-        Introducing Astro Micro 🔬
-      </h1>
-      <div class="space-y-16">
-        <section>
-          <article class="space-y-4">
-            <span>
-              <p>
-                Astro Micro is an accessible theme for <Link
-                  href="https://astro.build/">Astro</Link
-                >. It's a fork of
-                <Link href="https://github.com/markhorn-dev">
-                  Mark Horn's
-                </Link> popular theme <Link
-                  href="https://astro.build/themes/details/astronano/"
-                  >Astro Nano</Link
-                >. Like Nano, Micro comes with zero frameworks installed.
-              </p>
-              <p>
-                Micro adds features like <Link href="https://pagefind.app/"
-                  >Pagefind</Link
-                > for search, <Link href="https://giscus.app">Giscus</Link> for comments,
-                and more. For a full list of changes, see this <Link
-                  href="/blog/00-micro-changelog">blog post</Link
-                >.
-              </p>
-            </span>
-            <span class="animate">
-              <p>
-                Micro still comes with everything great about Nano — full type
-                safety, a sitemap, an RSS feed, and Markdown + MDX support.
-                Styled with TailwindCSS and preconfigured with system, light,
-                and dark themes.
-              </p>
-              <p>
-                Visit
-                <Link href="https://github.com/trevortylerlee/astro-micro">
-                  Astro Micro on GitHub
+    <div class="space-y-16" data-pagefind-ignore>
+      <section>
+        <h1
+          class="text-3xl leading-tight font-bold tracking-tight text-balance text-ink sm:text-4xl sm:leading-tight"
+        >
+          만들면서 배운 것을 기록합니다
+        </h1>
+        <p class="mt-5 text-base leading-loose sm:text-lg sm:leading-loose">
+          백엔드를 주로 하는 개발자입니다. NestJS·Python으로 서비스를 만들고,
+          요즘은 장기 기억을 가진 개인 AI 어시스턴트 JARVIS를 만들고 있어요.
+          이곳에는 프로젝트에서 부딪힌 문제와, 그 과정에서 정리한 개념을
+          남깁니다.
+        </p>
+      </section>
+
+      <section class="animate space-y-5">
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 class="text-xl font-bold text-ink">프로젝트</h2>
+          <Link href="/projects">전체 프로젝트</Link>
+        </div>
+        <ul class="flex flex-col gap-4">
+          {
+            projects.map((project) => (
+              <li>
+                <ProjectCard
+                  project={project}
+                  postCount={
+                    allPosts.filter((p) => p.data.project === project.id).length
+                  }
+                />
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="animate space-y-5">
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 class="text-xl font-bold text-ink">개념별 바로가기</h2>
+          <Link href="/tags">전체 태그</Link>
+        </div>
+        <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {
+            concepts.map(([tag, count]) => (
+              <li>
+                <a
+                  href={`/tags/${tag}`}
+                  class="flex items-baseline justify-between gap-2 rounded-lg border border-line bg-surface px-4 py-3 font-medium text-ink transition-colors duration-200 hover:border-accent hover:text-accent"
+                >
+                  {tag}
+                  <span class="text-sm font-normal text-muted tabular-nums">
+                    {count}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="animate space-y-5">
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 class="text-xl font-bold text-ink">최신 글</h2>
+          <Link href="/blog">전체 글</Link>
+        </div>
+        <ul class="flex flex-col gap-3">
+          {
+            latestPosts.map((post) => (
+              <li>
+                <ArrowCard entry={post} />
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="animate space-y-3 border-t border-line pt-8">
+        <h2 class="text-xl font-bold text-ink">이야기 나누기</h2>
+        <p class="leading-relaxed">
+          글에 대한 의견이나 궁금한 점이 있으면 편하게 연락해 주세요.
+        </p>
+        <ul class="flex flex-wrap gap-4">
+          {
+            SOCIALS.map((social) => (
+              <li>
+                <Link href={social.HREF} external>
+                  {social.NAME}
                 </Link>
-                to fork the repository to get started.
-              </p>
-            </span>
-          </article>
-        </section>
-
-        <section class="animate space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-y-2">
-            <h2 class="font-semibold text-black dark:text-white">
-              Latest posts
-            </h2>
-            <Link href="/blog"> See all posts </Link>
-          </div>
-          <ul class="not-prose flex flex-col gap-4">
-            {
-              blog.map((post) => (
-                <li>
-                  <ArrowCard entry={post} />
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-
-        <section class="animate space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-y-2">
-            <h2 class="font-semibold text-black dark:text-white">
-              Recent projects
-            </h2>
-            <Link href="/projects"> See all projects </Link>
-          </div>
-          <ul class="not-prose flex flex-col gap-4">
-            {
-              projects.map((project) => (
-                <li>
-                  <ArrowCard entry={project} />
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-
-        <section class="animate space-y-4">
-          <h2 class="font-semibold text-black dark:text-white">
-            Let's Connect
-          </h2>
-          <article>
-            <p>
-              If you want to get in touch with me about something or just to say
-              hi, reach out on social media or send me an email.
-            </p>
-          </article>
-          <ul class="not-prose flex flex-wrap gap-2">
-            {
-              SOCIALS.map((SOCIAL) => (
-                <li class="flex gap-x-2 text-nowrap">
-                  <Link
-                    href={SOCIAL.HREF}
-                    external
-                    aria-label={`${SITE.TITLE} on ${SOCIAL.NAME}`}
-                  >
-                    {SOCIAL.NAME}
-                  </Link>
-                  {"/"}
-                </li>
-              ))
-            }
-            <li class="line-clamp-1">
-              <Link
-                href={`mailto:${SITE.EMAIL}`}
-                aria-label={`Email ${SITE.TITLE}`}
-              >
-                Email
-              </Link>
-            </li>
-          </ul>
-        </section>
-      </div>
-    </aside>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
   </Container>
 </Layout>

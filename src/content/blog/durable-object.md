@@ -2,7 +2,7 @@
 title: "Durable Object와 알람"
 description: "동시에 눌린 승인 버튼과 나중에 보낼 리마인더를 Cloudflare 객체 하나로 처리하는 구조와 주의점"
 date: "2026-12-23"
-tags: ["데이터베이스"]
+tags: ["인프라", "아키텍처"]
 qa_done: true
 rewritten: true
 ---

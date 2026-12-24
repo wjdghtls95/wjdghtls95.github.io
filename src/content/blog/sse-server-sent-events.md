@@ -2,7 +2,7 @@
 title: "NestJS SSE — 서버에서 클라이언트로 실시간 스트림 보내기"
 description: "AI 응답을 실시간으로 흘려보내야 할 때 NestJS 공식 SSE 대신 AsyncGenerator를 고른 이유"
 date: "2026-08-27"
-tags: ["NestJS"]
+tags: ["NestJS", "TypeScript"]
 qa_done: true
 rewritten: true
 phase: "chat"

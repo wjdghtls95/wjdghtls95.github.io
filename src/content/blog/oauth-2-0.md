@@ -2,7 +2,7 @@
 title: "OAuth 2.0 — Google 소셜 로그인 흐름 완전 정복"
 description: "비밀번호 없이 Google이 인증을 대신하고 JARVIS는 발급받은 코드로 토큰만 교환하는 흐름 정리"
 date: "2026-08-25"
-tags: ["인증"]
+tags: ["인증", "NestJS"]
 qa_done: true
 rewritten: true
 phase: "auth"

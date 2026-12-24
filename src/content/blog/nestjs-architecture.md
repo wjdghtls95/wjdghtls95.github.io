@@ -2,7 +2,7 @@
 title: "NestJS 아키텍처 — Controller, Service, Repository가 어떻게 연결되나"
 description: "Module, Controller, Service, Repository 레이어가 DI로 어떻게 연결되는지 JARVIS 코드로 정리"
 date: "2026-09-09"
-tags: ["NestJS"]
+tags: ["NestJS", "아키텍처"]
 qa_done: true
 rewritten: true
 ---
