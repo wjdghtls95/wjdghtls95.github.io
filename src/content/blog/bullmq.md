@@ -1,6 +1,6 @@
 ---
-title: "BullMQ — Node.js에서 백그라운드 잡 처리하는 법"
-description: "HTTP 응답 후 비동기 작업을 안전하게 처리하는 BullMQ 큐 원리와 JARVIS 실전 패턴 정리"
+title: "오래 걸리는 작업은 BullMQ로 빼기"
+description: "메모리 추출이나 푸시 발송을 요청 안에서 다 하면 응답이 느려진다. JARVIS에서 큐로 뺀 방법"
 date: "2026-09-04"
 tags: ["BullMQ", "NestJS"]
 qa_done: true

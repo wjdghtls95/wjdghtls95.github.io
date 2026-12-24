@@ -1,6 +1,6 @@
 ---
-title: "UUID vs 순차 ID, DB 기본키를 어떻게 선택해야 하나"
-description: "INT, UUID v4, UUID v7, ULID, Snowflake를 B-tree 인덱스와 보안 관점에서 비교하고 선택 기준을 정리"
+title: "DB 기본키, UUID로 할까 순차 ID로 할까"
+description: "한번 정하면 바꾸기 어렵다. INT, UUID v4와 v7, ULID, Snowflake를 인덱스와 보안으로 비교했다"
 date: "2026-10-07"
 tags: ["데이터베이스"]
 qa_done: true

@@ -1,14 +1,12 @@
 ---
-title: "Template Literal Types"
-description: "문자열 패턴을 타입 레벨에서 강제하는 Template Literal Types의 실전 활용법"
+title: "/api/로 시작하는 문자열만 받는 타입 만들기"
+description: "Template Literal Types를 쓰면 문자열 모양을 코드 리뷰 대신 타입이 확인해 준다"
 date: "2026-07-31"
 tags: ["TypeScript"]
 study: "학습/TypeScript/template-literal-types.md"
 rewritten: true
 qa_done: true
 ---
-
-# Template Literal Types
 
 API 엔드포인트는 반드시 `/api/`로 시작해야 한다는 규칙이 있다. 코드 리뷰마다 잡기엔 번거롭다.
 

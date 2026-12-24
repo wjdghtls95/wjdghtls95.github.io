@@ -1,6 +1,6 @@
 ---
 title: "아이언맨 자비스를 만들기로 결심한 이유"
-description: "ChatGPT도 있는데 왜 굳이? JARVIS AI를 만들기까지의 고민"
+description: "ChatGPT가 있는데 왜 또 만드냐고 하면"
 date: "2026-07-21"
 tags: ["Project", "AI"]
 ---

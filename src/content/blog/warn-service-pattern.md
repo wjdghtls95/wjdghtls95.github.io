@@ -1,6 +1,6 @@
 ---
-title: "WarnService 패턴 — 실패해도 흐름이 계속되어야 하는 작업 처리법"
-description: "실패해도 계속 진행돼야 하는 에러를 WarnService의 guard, guardAll로 처리한 이유와 구조"
+title: "실패해도 넘어가야 하는 작업은 어떻게 처리할까"
+description: "모든 에러를 throw하면 안 되는 때가 있다. JARVIS에서 WarnService를 따로 만든 이유"
 date: "2026-09-17"
 tags: ["NestJS", "아키텍처"]
 qa_done: true

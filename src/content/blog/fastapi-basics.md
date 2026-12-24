@@ -1,6 +1,6 @@
 ---
-title: "FastAPI 기초 — NestJS 개발자가 Python으로 넘어갈 때"
-description: "lifespan, Depends, StreamingResponse로 보는 FastAPI의 핵심 구조와 NestJS 개념 대응, 실전에서 걸리는 함정"
+title: "NestJS만 쓰다가 FastAPI를 만나면"
+description: "Depends, lifespan, StreamingResponse를 NestJS에 있는 것과 비교해 봤다"
 date: "2026-11-11"
 tags: ["Python", "NestJS"]
 qa_done: true

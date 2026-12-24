@@ -1,6 +1,6 @@
 ---
-title: "Outbox Pattern — 메시지 유실 없이 이벤트를 발행하는 법"
-description: "DB와 큐에 동시에 쓸 때 생기는 고아 데이터를 outbox 테이블로 막는 원리와, JARVIS가 도입 대신 선택한 방법"
+title: "DB에는 저장됐는데 큐에는 안 들어갔다면"
+description: "try-catch로는 못 막는 문제를 Outbox 패턴이 푸는 방법. JARVIS에는 왜 안 넣었는지도 적었다"
 date: "2026-11-08"
 tags: ["아키텍처", "데이터베이스", "BullMQ"]
 qa_done: true

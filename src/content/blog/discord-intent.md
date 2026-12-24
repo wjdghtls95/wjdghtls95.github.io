@@ -1,6 +1,6 @@
 ---
-title: "Discord 봇, 웹후크, 슬래시 명령, Intent"
-description: "Discord에 글을 쓰고 읽고 버튼을 받는 세 가지 방법의 차이와 Intent, 멘션, 3초 제한에서 걸리는 지점"
+title: "Discord 봇을 만들기 전에 알아 둘 것들"
+description: "웹후크, 봇, 슬래시 명령은 할 수 있는 일이 다르다. 메시지가 비어 오거나 멘션 알림이 안 울리는 이유"
 date: "2026-12-24"
 tags: ["외부연동"]
 qa_done: true

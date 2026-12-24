@@ -1,6 +1,6 @@
 ---
-title: "JWT Refresh Token Rotation — 왜 필요하고 어떻게 구현하나"
-description: "탈취된 Refresh Token이 재사용되는 순간을 감지해서 전체 세션을 무효화하는 구현 정리"
+title: "Refresh Token을 훔쳐 가면 어떻게 알아챌까"
+description: "이미 쓴 토큰이 또 들어오면 세션을 전부 끊는다. JWT Refresh Token Rotation을 구현한 방법"
 date: "2026-08-24"
 tags: ["인증", "보안"]
 qa_done: true

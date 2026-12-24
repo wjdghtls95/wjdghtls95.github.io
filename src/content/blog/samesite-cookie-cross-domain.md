@@ -1,6 +1,6 @@
 ---
-title: "SameSite 쿠키와 크로스 도메인 — 배포하면 왜 로그인이 깨지나"
-description: "프론트와 서버가 다른 도메인일 때 쿠키가 안 실리는 이유와 SameSite 분기 처리법"
+title: "로컬에서는 되던 로그인이 배포하면 풀리는 이유"
+description: "Vercel과 Railway는 도메인이 다르다. 그래서 쿠키가 안 실린다. SameSite로 고치는 방법"
 date: "2026-08-26"
 tags: ["인증", "보안"]
 qa_done: true

@@ -1,6 +1,6 @@
 ---
-title: "NestJS 트랜잭션 — @Transactional()은 어떻게 동작하나"
-description: "CLS 기반 @Transactional() 데코레이터가 트랜잭션을 전파하는 원리와 경계 설계 주의점"
+title: "@Transactional()을 붙이면 무슨 일이 생길까"
+description: "delete는 됐는데 create가 실패하면 데이터가 반쪽만 남는다. 데코레이터 하나로 묶이는 원리"
 date: "2026-09-13"
 tags: ["NestJS", "데이터베이스"]
 qa_done: true

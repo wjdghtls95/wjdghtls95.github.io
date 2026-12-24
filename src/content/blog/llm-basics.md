@@ -1,6 +1,6 @@
 ---
-title: "LLM이 실제로 어떻게 동작하는가 — Transformer부터 Claude까지"
-description: "토큰, 컨텍스트 윈도우, temperature가 실제로 뭘 의미하는지 JARVIS 설정값 기준으로 정리"
+title: "LLM을 쓰려면 알아야 하는 토큰, 컨텍스트, temperature"
+description: "긴 대화는 왜 잘리고 비용은 왜 갑자기 뛸까. JARVIS 설정값을 놓고 하나씩 봤다"
 date: "2026-09-18"
 tags: ["AI"]
 qa_done: true

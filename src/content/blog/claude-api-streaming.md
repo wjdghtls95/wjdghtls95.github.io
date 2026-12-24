@@ -1,6 +1,6 @@
 ---
-title: "Claude API 스트리밍 — SDK 이벤트 구조부터 브라우저 파싱까지"
-description: "공식 문서가 설명 안 하는 SSE 이벤트 타입과, FastAPI·브라우저에서 각각 다르게 처리하는 이유"
+title: "Claude API 스트리밍, SDK에서 브라우저까지 따라가 보기"
+description: "SDK가 보내는 이벤트를 FastAPI에서 왜 다시 포장하는지, 브라우저에서는 어떻게 읽는지"
 date: "2026-08-29"
 tags: ["AI", "Python", "프론트엔드"]
 qa_done: true

@@ -1,6 +1,6 @@
 ---
-title: "LLM 벤치마크 — MMLU, GSM8k, HumanEval은 뭘 재는가"
-description: "표준화된 문제집으로 LLM을 비교하는 벤치마크 다섯 종류와 점수가 높아도 못 미더운 이유"
+title: "MMLU, GSM8k, HumanEval은 뭘 재는 점수일까"
+description: "LLM을 비교할 때 나오는 벤치마크 다섯 가지. 점수가 높다고 다 믿으면 안 되는 이유도 적었다"
 date: "2026-09-24"
 tags: ["AI"]
 qa_done: true

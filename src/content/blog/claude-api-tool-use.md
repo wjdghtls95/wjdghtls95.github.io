@@ -1,6 +1,6 @@
 ---
-title: "Claude API Tool Use — AI가 직접 함수를 호출하게 만들기"
-description: "Claude API Tool Use — AI가 직접 함수를 호출하게 만들기"
+title: "Claude가 내 함수를 부르게 하는 Tool Use"
+description: "LLM은 텍스트만 만들 수 있다. 캘린더나 DB를 조회하게 하려면 뭘 해 줘야 하는지"
 date: "2026-09-19"
 tags: ["AI", "Python"]
 qa_done: true

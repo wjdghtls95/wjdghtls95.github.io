@@ -1,6 +1,6 @@
 ---
-title: "Durable Object와 알람"
-description: "동시에 눌린 승인 버튼과 나중에 보낼 리마인더를 Cloudflare 객체 하나로 처리하는 구조와 주의점"
+title: "승인 버튼을 둘이 동시에 누르면? Durable Object로 막기"
+description: "요청을 객체 하나로 모으면 두 번 승인되는 걸 막을 수 있다. 나중에 보낼 리마인더는 알람으로 처리한다"
 date: "2026-12-23"
 tags: ["인프라", "아키텍처"]
 qa_done: true

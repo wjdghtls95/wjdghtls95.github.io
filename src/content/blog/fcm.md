@@ -1,6 +1,6 @@
 ---
-title: "FCM 푸시 알림 — 서버에서 모바일까지 알림 보내기"
-description: "iOS는 APNs 브릿지를 타고 Android는 직접 붙는 FCM 구조와 토큰 만료 처리 패턴"
+title: "서버에서 폰까지, FCM 푸시가 가는 길"
+description: "iOS는 APNs를 한 번 거치고 Android는 바로 간다. 만료된 토큰을 처리하는 방법"
 date: "2026-09-05"
 tags: ["외부연동", "BullMQ"]
 qa_done: true

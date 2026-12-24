@@ -1,6 +1,6 @@
 ---
-title: "Pydantic — Python에서 타입 검증을 제대로 하는 법"
-description: "BaseModel, Field, field_validator, pydantic-settings로 요청 검증부터 환경변수 파싱까지 한 흐름으로 정리"
+title: "Python에서 들어오는 값 검증하기, Pydantic"
+description: "TypedDict는 힌트만 줄 뿐 값을 확인하지 않는다. 요청 검증부터 환경변수까지 Pydantic으로 해 봤다"
 date: "2026-11-13"
 tags: ["Python"]
 qa_done: true

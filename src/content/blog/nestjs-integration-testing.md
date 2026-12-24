@@ -1,6 +1,6 @@
 ---
-title: "NestJS Integration Testing — 진짜 DB로 테스트하는 법"
-description: "AppModule을 한 번만 컴파일하고 트랜잭션 롤백으로 격리하는 통합 테스트 구조"
+title: "mock 말고 진짜 DB로 NestJS 테스트하기"
+description: "mock은 쿼리가 틀려도 통과한다. 진짜 DB를 붙이면서 느려지지 않게 롤백으로 격리했다"
 date: "2026-09-14"
 tags: ["NestJS", "데이터베이스"]
 qa_done: true

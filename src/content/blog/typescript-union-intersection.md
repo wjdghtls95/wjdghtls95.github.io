@@ -1,6 +1,6 @@
 ---
-title: "union, intersection 타입 — 조합의 미학"
-description: "유니온과 인터섹션의 차이부터 Discriminated Union, 타입 가드, Exhaustive Check까지 실전 예제로 정리"
+title: "유니온과 인터섹션, |와 & 제대로 쓰기"
+description: "이거 아니면 저거, 이것도 저것도. 타입 가드와 빠진 경우를 잡는 방법까지"
 date: "2026-07-31"
 tags: ["TypeScript"]
 study: "학습/TypeScript/union-intersection.md"

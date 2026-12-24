@@ -1,6 +1,6 @@
 ---
-title: "Qdrant + Claude — 능동적 메모리 검색 구현하기"
-description: "자동 RAG는 검색 시점과 쿼리를 결정 못한다, Tool Use로 Claude가 직접 판단하게 만든 구조"
+title: "기억을 찾을지 말지 Claude가 정하게 하기"
+description: "자동 RAG는 메시지가 오면 무조건 검색한다. Tool Use로 검색 시점과 검색어를 Claude에게 맡겼다"
 date: "2026-09-02"
 tags: ["AI", "데이터베이스", "Python"]
 qa_done: true

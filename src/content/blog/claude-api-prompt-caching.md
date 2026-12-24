@@ -1,13 +1,11 @@
 ---
-title: "Claude Prompt Caching — API 비용을 줄이는 실전 전략"
-description: "시스템 프롬프트를 매번 새로 계산하는 대신 캐시로 재사용해서 토큰 비용을 줄이는 방법"
+title: "Claude 프롬프트 캐싱으로 API 비용 줄이기"
+description: "시스템 프롬프트를 매번 새로 계산하지 않고 캐시에서 꺼내 쓰는 방법"
 date: "2026-09-20"
 tags: ["AI"]
 qa_done: true
 rewritten: true
 ---
-
-# Claude Prompt Caching — API 비용을 줄이는 실전 전략
 
 Claude API는 요청마다 시스템 프롬프트와 대화 히스토리를 전부 다시 처리한다
 

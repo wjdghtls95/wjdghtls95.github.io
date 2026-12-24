@@ -1,6 +1,6 @@
 ---
-title: "NestJS Config Pattern — 환경변수를 타입 안전하게 관리하는 법"
-description: "registerAs와 @Inject로 환경변수에 타입을 입혀서 오타를 컴파일 타임에 잡는 방법"
+title: "NestJS 환경변수 오타, 컴파일할 때 잡기"
+description: "ConfigService.get()은 키를 틀려도 컴파일이 된다. registerAs로 타입을 붙이면 바로 걸린다"
 date: "2026-09-11"
 tags: ["NestJS", "TypeScript"]
 qa_done: true

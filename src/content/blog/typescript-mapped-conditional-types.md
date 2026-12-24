@@ -1,6 +1,6 @@
 ---
-title: "Mapped Types와 Conditional Types — 타입을 계산하다"
-description: "TypeScript의 Mapped Types와 Conditional Types로 타입을 동적으로 변환하는 법. JARVIS Memory Tier 시스템 구현에서 실제로 쓰인 패턴."
+title: "타입으로 타입을 만드는 Mapped, Conditional Types"
+description: "JARVIS 기억은 단계마다 할 수 있는 작업이 다르다. 잘못된 조합을 컴파일에서 막은 방법"
 date: "2026-08-11"
 tags: ["TypeScript"]
 qa_done: true

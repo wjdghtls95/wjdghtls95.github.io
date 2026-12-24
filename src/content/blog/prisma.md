@@ -1,6 +1,6 @@
 ---
-title: "Prisma — ORM인데 왜 이렇게 개발자 경험이 좋은가"
-description: "schema.prisma 하나로 타입 안전 쿼리와 마이그레이션을 같이 가져가는 구조와 실전 주의점"
+title: "Prisma를 쓰면 SQL 오타가 컴파일에서 걸린다"
+description: "schema.prisma 하나로 타입과 마이그레이션을 같이 관리한다. 쓰면서 막힌 부분도 적었다"
 date: "2026-09-15"
 tags: ["데이터베이스", "TypeScript"]
 qa_done: true

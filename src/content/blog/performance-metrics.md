@@ -1,6 +1,6 @@
 ---
-title: "LLM 성능 지표 — BLEU, ROUGE, Perplexity, BERTScore 비교"
-description: "번역과 요약 채점부터 의미 유사도 비교까지, 4가지 지표가 각각 뭘 재고 어디서 한계에 부딪히는지 정리"
+title: "BLEU, ROUGE, Perplexity, BERTScore는 뭐가 다를까"
+description: "번역, 요약, 의미 비교에 쓰는 점수가 다 다르다. 언제 뭘 쓰고 어디서 틀리는지"
 date: "2026-09-25"
 tags: ["AI"]
 qa_done: true

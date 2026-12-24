@@ -1,6 +1,6 @@
 ---
-title: "NestJS 요청 생명주기 — 내 요청이 어디서 무슨 일을 겪는가"
-description: "Middleware, Guard, Pipe, Exception Filter를 거치는 순서와 각 레이어 역할을 JARVIS 코드로 정리"
+title: "NestJS에 들어온 요청은 어디를 거쳐 갈까"
+description: "Middleware, Guard, Pipe, Exception Filter가 도는 순서와 각자 맡는 일"
 date: "2026-09-10"
 tags: ["NestJS"]
 qa_done: true

@@ -1,6 +1,6 @@
 ---
-title: "Qdrant — 벡터 데이터베이스가 일반 DB와 다른 점"
-description: "의미 기반 검색에 쓰는 벡터 DB Qdrant의 컬렉션 설계, user_id 필터, score_threshold 동작을 코드와 함께 정리"
+title: "Qdrant로 비슷한 뜻 찾기"
+description: "“사과랑 비슷한 과일”은 PostgreSQL로 찾기 어렵다. 벡터 DB의 컬렉션, 필터, score_threshold 쓰는 법"
 date: "2026-10-05"
 tags: ["데이터베이스", "AI"]
 qa_done: true

@@ -1,6 +1,6 @@
 ---
-title: "TypeScript interface vs type, 언제 뭘 쓰는가"
-description: "TypeScript에서 interface와 type을 어떤 상황에서 써야 하는지 실제 코드 예시로 정리합니다"
+title: "interface랑 type, 언제 뭘 쓸까"
+description: "둘 다 되니까 코드에 섞이기 쉽다. 어떤 때 뭘 고르는지 예시로 비교했다"
 date: "2026-07-23"
 tags: ["TypeScript"]
 ---

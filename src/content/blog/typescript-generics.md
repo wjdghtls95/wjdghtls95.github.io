@@ -1,6 +1,6 @@
 ---
-title: "TypeScript generics — 제대로 이해하기"
-description: "타입 파라미터로 반복 코드를 줄이는 제네릭의 기본 개념부터 keyof 제약, 실무 Repository 패턴까지"
+title: "같은 함수를 타입마다 만들고 있다면, 제네릭"
+description: "기본 문법부터 extends로 제한하는 법, Repository에 쓰는 예까지"
 date: "2026-07-28"
 tags: ["TypeScript"]
 study: "학습/TypeScript/generics.md"

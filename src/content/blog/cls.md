@@ -1,6 +1,6 @@
 ---
-title: "CLS와 트랜잭션 전파 — NestJS에서 트랜잭션이 서비스 레이어를 어떻게 넘어가는가"
-description: "tx 파라미터 전달을 없애고 @Transactional()로 전파하면서, 인터셉터 방식을 기각한 이유와 BullMQ 경계 설계까지"
+title: "tx를 계속 넘기기 싫어서 쓴 CLS"
+description: "파라미터로 넘기던 트랜잭션을 @Transactional()로 바꿨다. 인터셉터를 안 쓴 이유와 BullMQ에서 다르게 한 부분"
 date: "2026-11-07"
 tags: ["NestJS", "데이터베이스", "아키텍처"]
 qa_done: true

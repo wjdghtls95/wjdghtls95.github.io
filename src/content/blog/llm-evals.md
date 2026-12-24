@@ -1,6 +1,6 @@
 ---
-title: "LLM Evals — AI 시스템을 어떻게 평가하는가"
-description: "정답이 하나가 아닌 LLM 출력을 어떻게 점수로 비교하는지, 5가지 평가 방식과 구성요소 정리"
+title: "정답이 없는 LLM 답변은 어떻게 평가할까"
+description: "assert 한 줄로는 안 된다. 평가 방식 다섯 가지와 평가에 필요한 것들"
 date: "2026-09-22"
 tags: ["AI"]
 qa_done: true
