@@ -2,30 +2,52 @@
 import { getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
+import Link from "@components/Link.astro";
+import { groupTags } from "@lib/utils";
 
 const posts = await getCollection("blog", ({ data }) => !data.draft);
-const tags = [...new Set(posts.flatMap((post) => post.data.tags || []))].sort();
+const tagGroups = groupTags(posts);
+const projectCount = posts.filter((post) => post.data.tags?.includes("Project")).length;
 ---
 
 <Layout title="태그" description="개념별로 모아 보는 글">
   <Container>
     <div class="space-y-10">
       <h1 class="animate text-2xl font-bold text-ink">태그</h1>
-      <div class="animate flex flex-wrap gap-2">
-        {
-          tags.map((tag) => (
-            <a
-              href={`/tags/${tag}`}
-              class="rounded-full border border-line bg-surface px-3 py-1 text-sm transition-colors duration-200 hover:border-accent hover:text-accent"
-            >
-              {tag}{" "}
-              <span class="text-xs text-muted tabular-nums">
-                {posts.filter((post) => post.data.tags?.includes(tag)).length}
-              </span>
-            </a>
-          ))
-        }
-      </div>
+      {
+        tagGroups.map(({ name, tags }) => (
+          <section class="animate space-y-3">
+            <h2 class="font-bold text-ink">{name}</h2>
+            <ul class="divide-y divide-line border-y border-line">
+              {tags.map(({ id, about, count }) => (
+                <li>
+                  <a
+                    href={`/tags/${id}`}
+                    class="group flex items-baseline justify-between gap-4 py-3.5"
+                  >
+                    <span class="min-w-0 sm:flex sm:items-baseline sm:gap-4">
+                      <span class="block font-medium text-ink transition-colors duration-200 group-hover:text-accent sm:w-28 sm:shrink-0">
+                        {id}
+                      </span>
+                      <span class="block text-sm leading-relaxed">{about}</span>
+                    </span>
+                    <span class="shrink-0 text-sm text-muted tabular-nums">
+                      {count}개
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+      {
+        projectCount > 0 && (
+          <p class="animate text-sm">
+            만들면서 겪은 이야기는 <Link href="/tags/Project">프로젝트 이야기 {projectCount}개</Link>에 따로 모았습니다.
+          </p>
+        )
+      }
     </div>
   </Container>
 </Layout>
