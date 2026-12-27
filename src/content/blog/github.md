@@ -1,8 +1,8 @@
 ---
-title: "GitHub 앱과 설치 토큰"
-description: "개인키로 JWT를 만들고 1시간짜리 설치 토큰으로 바꿔 쓰는 흐름과 키 형식, 권한에서 걸리는 지점"
+title: "서버에 내 GitHub 토큰을 넣기 싫다면"
+description: "GitHub 앱으로 1시간짜리 설치 토큰을 받는 순서. 개인키 형식과 권한에서 막힌 부분도 적었다"
 date: "2026-12-25"
-tags: ["데이터베이스"]
+tags: ["인증", "외부연동"]
 qa_done: true
 rewritten: true
 ---
