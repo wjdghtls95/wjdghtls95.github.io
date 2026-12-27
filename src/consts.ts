@@ -35,51 +35,59 @@ export const HIGHLIGHTS = [
   },
 ];
 
-// 태그를 관심사별로 묶은 것. 홈과 /tags 가 같이 쓴다
-// start 는 그 묶음에서 처음 읽을 글 (src/content/blog 의 파일 이름)
+// 태그를 큰 분류 아래에 넣은 트리. 홈과 /tags 가 같이 쓴다
+// tag 는 src/content.config.ts 의 태그 이름. children 은 몇 단계든 넣을 수 있다
 // 태그를 새로 만들면 여기에도 넣는다. 빠뜨리면 "그 밖에"로 나온다
-export const TAG_GROUPS = [
+export type TagTreeItem = {
+  name: string;
+  tag?: string;
+  about?: string;
+  children?: TagTreeItem[];
+};
+
+export const TAG_TREE: TagTreeItem[] = [
   {
-    name: "서버 만들기",
-    start: "nestjs-request-lifecycle",
-    tags: [
-      { id: "NestJS", about: "모듈 나누기, 요청이 지나가는 순서, 트랜잭션" },
-      { id: "아키텍처", about: "도메인 나누기, 에러 처리, 동시에 들어온 요청" },
-      { id: "BullMQ", about: "오래 걸리는 작업을 큐로 빼기" },
-      { id: "Python", about: "FastAPI와 Pydantic으로 만든 AI 서버" },
+    name: "언어와 프레임워크",
+    children: [
+      {
+        name: "TypeScript",
+        tag: "TypeScript",
+        children: [{ name: "NestJS", tag: "NestJS" }],
+      },
+      { name: "Python", tag: "Python" },
+      { name: "프론트엔드", tag: "프론트엔드" },
     ],
   },
   {
-    name: "저장하고 배포하기",
-    start: "outbox-pattern",
-    tags: [
-      { id: "데이터베이스", about: "PostgreSQL, Redis, Qdrant, Prisma" },
-      { id: "인프라", about: "Docker, Railway, Vercel, Cloudflare" },
+    name: "서버",
+    children: [
+      { name: "아키텍처", tag: "아키텍처" },
+      { name: "BullMQ", tag: "BullMQ" },
     ],
   },
   {
-    name: "AI 붙이기",
-    start: "claude-api-tool-use",
-    tags: [{ id: "AI", about: "Claude API, 기억 검색, LLM 평가" }],
+    name: "데이터베이스",
+    tag: "데이터베이스",
+    about: "PostgreSQL, Redis, Qdrant, Prisma",
   },
+  { name: "AI", tag: "AI", about: "Claude API, 기억 검색, LLM 평가" },
   {
-    name: "로그인과 연동",
-    start: "oauth-2-0",
-    tags: [
-      { id: "인증", about: "JWT, Google 로그인, 쿠키" },
-      { id: "보안", about: "토큰 탈취, 서명 확인, 프롬프트 주입" },
-      { id: "외부연동", about: "Discord, GitHub, FCM 푸시" },
+    name: "인증과 보안",
+    about: "JWT, Google 로그인, 쿠키, 서명 확인",
+    children: [
+      { name: "인증", tag: "인증" },
+      { name: "보안", tag: "보안" },
     ],
   },
   {
-    name: "언어와 기초",
-    start: "typescript-satisfies",
-    tags: [
-      { id: "TypeScript", about: "제네릭, 유틸리티 타입, satisfies" },
-      { id: "프론트엔드", about: "브라우저에서 스트림 받기" },
-      { id: "CS", about: "컴퓨터 구조, 운영체제, 네트워크" },
+    name: "인프라와 연동",
+    about: "Docker, Railway, Cloudflare, Discord",
+    children: [
+      { name: "인프라", tag: "인프라" },
+      { name: "외부연동", tag: "외부연동" },
     ],
   },
+  { name: "CS", tag: "CS", about: "컴퓨터 구조, 운영체제, 네트워크" },
 ];
 
 export const BLOG: Metadata = {

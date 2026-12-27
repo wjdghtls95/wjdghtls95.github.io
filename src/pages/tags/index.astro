@@ -3,44 +3,21 @@ import { getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 import Link from "@components/Link.astro";
-import { groupTags } from "@lib/utils";
+import TagTree from "@components/TagTree.astro";
+import { buildTagTree } from "@lib/utils";
 
 const posts = await getCollection("blog", ({ data }) => !data.draft);
-const tagGroups = groupTags(posts);
+const tagTree = buildTagTree(posts);
 const projectCount = posts.filter((post) => post.data.tags?.includes("Project")).length;
 ---
 
 <Layout title="태그" description="개념별로 모아 보는 글">
   <Container>
-    <div class="space-y-10">
+    <div class="space-y-10" data-pagefind-ignore>
       <h1 class="animate text-2xl font-bold text-ink">태그</h1>
-      {
-        tagGroups.map(({ name, tags }) => (
-          <section class="animate space-y-3">
-            <h2 class="font-bold text-ink">{name}</h2>
-            <ul class="divide-y divide-line border-y border-line">
-              {tags.map(({ id, about, count }) => (
-                <li>
-                  <a
-                    href={`/tags/${id}`}
-                    class="group flex items-baseline justify-between gap-4 py-3.5"
-                  >
-                    <span class="min-w-0 sm:flex sm:items-baseline sm:gap-4">
-                      <span class="block font-medium text-ink transition-colors duration-200 group-hover:text-accent sm:w-28 sm:shrink-0">
-                        {id}
-                      </span>
-                      <span class="block text-sm leading-relaxed">{about}</span>
-                    </span>
-                    <span class="shrink-0 text-sm text-muted tabular-nums">
-                      {count}개
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
+      <div class="animate">
+        <TagTree nodes={tagTree} limit={Infinity} open={tagTree.length} />
+      </div>
       {
         projectCount > 0 && (
           <p class="animate text-sm">

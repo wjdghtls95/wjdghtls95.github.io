@@ -4,8 +4,9 @@ import Container from "@components/Container.astro";
 import { SITE, HOME, HIGHLIGHTS, SOCIALS, AUTHOR } from "@consts";
 import ArrowCard from "@components/ArrowCard.astro";
 import ProjectCard from "@components/ProjectCard.astro";
-import { compareProjects, groupTags } from "@lib/utils";
+import { compareProjects, buildTagTree } from "@lib/utils";
 import Link from "@components/Link.astro";
+import TagTree from "@components/TagTree.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 
@@ -20,7 +21,7 @@ const highlights = HIGHLIGHTS.filter(({ id }) =>
   allPosts.some((post) => post.id === id),
 );
 
-const tagGroups = groupTags(allPosts);
+const tagTree = buildTagTree(allPosts);
 
 const projects: CollectionEntry<"projects">[] = (
   await getCollection("projects")
@@ -110,46 +111,10 @@ const jsonld = {
 
       <section class="animate space-y-5">
         <div class="flex items-baseline justify-between gap-4">
-          <h2 class="text-xl font-bold text-ink">관심 있는 것부터 보기</h2>
+          <h2 class="text-xl font-bold text-ink">분류별로 보기</h2>
           <Link href="/tags">전체 태그</Link>
         </div>
-        <ul class="divide-y divide-line border-y border-line">
-          {
-            tagGroups.map(({ name, start, tags }) => (
-              <li class="py-5 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-x-6">
-                <h3 class="font-semibold text-ink sm:pt-1.5">{name}</h3>
-                <div class="mt-3 min-w-0 sm:mt-0">
-                  <ul class="flex flex-wrap gap-2">
-                    {tags.map(({ id, count }) => (
-                      <li>
-                        <a
-                          href={`/tags/${id}`}
-                          class="inline-flex items-baseline gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium text-ink transition-colors duration-200 hover:border-accent hover:text-accent focus-visible:border-accent"
-                        >
-                          {id}
-                          <span class="text-xs font-normal text-muted tabular-nums">
-                            {count}
-                          </span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                  {start && (
-                    <a
-                      href={`/blog/${start.id}`}
-                      class="group mt-3 block text-sm leading-relaxed"
-                    >
-                      <span class="text-muted">처음이라면</span>{" "}
-                      <span class="text-body transition-colors duration-200 group-hover:text-accent">
-                        {start.data.title}
-                      </span>
-                    </a>
-                  )}
-                </div>
-              </li>
-            ))
-          }
-        </ul>
+        <TagTree nodes={tagTree} open={1} />
       </section>
 
       <section class="animate space-y-5">
