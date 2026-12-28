@@ -9,7 +9,7 @@ project: "jarvis"
 phase: "alert"
 ---
 
-## 왜 필요한가
+## 요청 안에서 다 하면 생기는 일
 
 AI 메모리 추출, FCM 발송, 브리핑 생성은 다 오래 걸린다
 
@@ -19,29 +19,29 @@ AI 메모리 추출, FCM 발송, 브리핑 생성은 다 오래 걸린다
 
 BullMQ는 Redis 기반 잡 큐다
 
-프로세스가 재시작돼도 잡이 살아남고, 재시도·지연 실행·cron까지 기본으로 지원한다
+서버를 껐다 켜도 잡이 남아 있고, 재시도나 예약 실행, 반복 실행도 된다
 
-자주 나오는 말부터 적어두면
+먼저 이름부터 적어 둔다
 
-- Queue: 잡을 쌓아두는 저장소, Redis List/Sorted Set 위에 구현
-- Worker: 잡을 소비하는 프로세스, `@Processor(큐명)` 데코레이터로 정의
-- Processor: Worker가 실행하는 함수, `process(job)` 메서드
-- Delayed Job: 특정 시간 후 실행되는 잡, `delay` 옵션(밀리초)
-- Cron Job: 반복 실행 잡, `repeat.pattern`(cron 표현식) + `tz`(타임존)
-- Backoff: 실패한 잡의 재시도 간격, exponential backoff은 재시도마다 간격이 2배씩 증가
-- jobId: 중복 잡 방지용 고유 ID, 같은 jobId가 이미 있으면 추가되지 않음
+- Queue: 할 일(잡)을 쌓아 두는 곳. Redis에 저장된다
+- Worker: 잡을 꺼내서 처리하는 쪽. `@Processor(큐 이름)`을 붙여 만든다
+- `process(job)`: 잡을 하나 꺼낼 때마다 실행되는 메서드
+- `delay`: 몇 밀리초 뒤에 실행할지
+- `repeat`: 언제 반복할지. cron 표현식과 시간대를 적는다
+- `backoff`: 실패하면 얼마나 쉬었다가 다시 할지. `exponential`로 두면 쉬는 시간이 두 배씩 늘어난다
+- `jobId`: 잡의 ID. 같은 ID가 이미 있으면 새로 안 들어간다
 
-## 어떻게 동작하나
+## 잡 하나가 지나가는 상태
 
 잡 하나는 이런 상태를 거친다
 
-- `queue.add()`로 잡을 넣으면 waiting 상태로 대기
-- Worker가 pickup하면 active로 전환
-- `process()`가 성공하면 completed, 예외를 던지면 failed
-- 남은 `attempts`가 있으면 failed로 끝나지 않고 다시 대기했다가 재시도, `attempts`를 안 정하면 재시도 없음
-- delay 옵션이 있는 잡은 waiting 전에 delayed 상태를 거쳐 대기 시간이 지나야 waiting으로 넘어감
+- `queue.add()`로 넣으면 waiting에서 기다린다
+- Worker가 꺼내 가면 active가 된다
+- `process()`가 끝나면 completed, 예외가 나면 failed가 된다
+- `attempts`가 남아 있으면 기다렸다가 다시 한다. `attempts`를 안 적으면 한 번 실패하고 끝난다
+- `delay`를 준 잡은 그 시간이 될 때까지 delayed에 있다가 waiting으로 넘어간다
 
-### Processor 정의
+### 잡을 처리하는 코드
 
 공식 예제는 이렇게 생겼다
 
@@ -104,9 +104,9 @@ await this.memoryQueue.add('extract', {
 } satisfies MemoryExtractJobData)
 ```
 
-### Delayed Job
+### 나중에 실행하기
 
-할 일 리마인더처럼 N분 후에 실행돼야 하는 작업은 delay 옵션을 쓴다
+할 일 리마인더처럼 몇 분 뒤에 실행할 작업은 `delay`를 쓴다
 
 ```typescript
 // task.service.ts — 할 일 리마인더: N분 후 실행
@@ -124,9 +124,9 @@ await this.taskRemindQueue.add(
 
 `jobId`에 `:`을 넣을 때는 조심해야 한다. BullMQ 5는 `task-remind:123`처럼 넣으면 `Custom Id cannot contain :` 에러를 던진다 (예전 형식 때문에 세 토막인 것만 통과한다)
 
-### Cron Job
+### 매일 반복하기
 
-반복 실행은 `OnModuleInit`에서 cron을 한 번 등록해두는 방식으로 쓴다
+서버가 켜질 때 `onModuleInit`에서 한 번 등록해 둔다
 
 ```typescript
 // BriefingScheduleProcessor — OnModuleInit에서 cron 등록
@@ -159,32 +159,27 @@ async process(_job: Job): Promise<void> {
 }
 ```
 
-### 잡 취소
+### 리마인더 시간을 바꾸면
 
-active 상태 잡은 `remove()`가 실패한다
-
-try/catch 없이 호출하면 취소 요청 자체가 예외로 끝나버린다
+예약해 둔 잡을 지우고 새로 넣는다. `jobId`를 할 일 ID로 해 뒀기 때문에 바로 찾아서 지울 수 있다
 
 ```typescript
-// task.service.ts — 할 일 취소 시 pending reminder 제거
-async cancelTaskReminder(taskId: string): Promise<void> {
-  const jobs = await this.taskRemindQueue.getJobs(['waiting', 'delayed'])
+// task.service.ts
+const removed = await this.taskRemindQueue.remove(taskId).catch((err: unknown) => {
+  this.logger.warn(`failed to remove reminder job for task ${taskId}`, err)
+  return 0
+})
 
-  for (const job of jobs) {
-    if (job.id === taskId) {
-      try {
-        await job.remove()  // active 상태의 잡은 remove() 불가, throw
-      } catch {
-        // 잡이 이미 active(실행 중)이면 무시, 실행 완료 후 자연 종료
-      }
-    }
-  }
+if (removed === 0) {
+  this.logger.warn(`reminder job ${taskId} was active or not found`)
 }
 ```
 
-## JARVIS에서 실제로 어떻게 썼나
+이미 실행 중인 잡은 지울 수 없다. 그때는 `0`이 돌아오니 로그라도 남겨야 나중에 알 수 있다
 
-푸시 알림 발송도 같은 구조로 처리한다
+## 푸시 알림도 큐로 보낸다
+
+할 일 알림을 보내는 코드도 모양이 같다
 
 ```typescript
 // task-remind.processor.ts
@@ -217,12 +212,12 @@ export class TaskRemindProcessor extends WorkerHost {
 }
 ```
 
-## 삽질한 것
+## 지운 줄 알았는데 안 지워졌다
 
-`Queue.remove(id)`와 `Job.remove()`는 둘 다 잡을 지우는 메서드인데 실패했을 때 하는 일이 다르다
+`Queue.remove(id)`와 `Job.remove()`는 둘 다 잡을 지우는데, 실행 중이라 못 지웠을 때 다르게 움직인다
 
-- `Queue.remove(id)`: active/locked job이면 0을 반환 (throw 안 함), 제거 성공 시 1 반환
-- `Job.remove()`: active job이면 throw
+- `Queue.remove(id)`: 에러 없이 `0`을 돌려준다. 지웠으면 `1`이다
+- `Job.remove()`: 예외를 던진다
 
 ❌
 ```typescript
@@ -237,14 +232,14 @@ if (removed === 0) {
 }
 ```
 
-`Queue.remove()`는 반환값을 체크하지 않으면 실패를 조용히 삼킨다
+`Queue.remove()`는 돌려준 값을 안 보면 못 지웠다는 걸 모르고 지나간다
 
-JARVIS에도 반환값을 확인하지 않는 코드가 있었고, 이걸 고치다가 WarnService의 `guard()`를 만들게 됐다
+JARVIS에도 이 값을 안 보는 코드가 있었다. 이걸 고치다가 [WarnService](/blog/warn-service-pattern)를 만들었다
 
 그 밖에 조심할 것들
 
-- 큐명·잡명 문자열 리터럴을 반복 쓰면 나중에 바꿀 때 한 곳도 놓치기 쉽다, `TASK_REMIND_JOB` 같은 상수로 빼둔다
+- 큐 이름과 잡 이름을 문자열로 여기저기 쓰면 나중에 바꿀 때 빠뜨린다. 상수로 빼 둔다
 - 같은 이름, 같은 주기로 다시 등록하는 건 괜찮은데 주기를 바꿔서 배포하면 예전 cron이 안 지워지고 둘 다 돈다. 새로 짠다면 `upsertJobScheduler()`를 쓴다, ID가 같으면 새 주기로 바꿔 준다
-- `delay` 값이 음수가 될 수 있다는 걸 놓치기 쉽다, `reminderAt`이 이미 지난 시각이면 delay가 음수가 되고 즉시 실행된다 (의도한 동작인지 확인 필요)
-- Processor에서 throw하면 `attempts`가 남은 만큼 재시도한다, `return`으로 정상 종료해야 completed 처리된다, 잡을 실패로 만들고 싶을 때만 throw
-- `@Transactional()`은 BullMQ worker에도 그대로 붙는다, HTTP 미들웨어 없이도 자체적으로 CLS context를 만들어주기 때문에 `@UseCls()`가 따로 필요 없다
+- 알림 시간이 이미 지났으면 `delay`가 음수가 된다. 넣기 전에 지난 시간인지 확인한다
+- 예외를 던지면 `attempts`가 남은 만큼 다시 한다. 다시 할 필요가 없으면 그냥 `return`한다
+- `@Transactional()`은 HTTP 요청이 아닌 Worker에서도 그대로 쓸 수 있다

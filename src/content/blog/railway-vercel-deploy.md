@@ -16,8 +16,8 @@ AWS EC2는 VPC, 보안 그룹, 로드밸런서, IAM까지 직접 챙겨야 해�
 
 ## 왜 둘로 나누나
 
-- **Railway**: Docker 컨테이너 기반 PaaS, 서버리스가 아니라 항상 실행 중인 컨테이너
-- **Vercel**: Next.js 특화 배포 플랫폼, Edge Network와 CDN, SSR/ISR 최적화
+- **Railway**: Docker 컨테이너를 계속 켜 둔다
+- **Vercel**: Next.js를 올리기 쉽다. 요청이 올 때만 실행된다
 
 NestJS 서버에는 BullMQ Worker와 SSE가 있다
 둘 다 프로세스가 계속 떠 있어야 하고 연결이 유지돼야 한다
@@ -30,7 +30,7 @@ NestJS 서버에는 BullMQ Worker와 SSE가 있다
 | | Railway | Vercel |
 |--|---------|--------|
 | 실행 방식 | 항상 실행 중인 컨테이너 | 요청 시 함수 실행 (서버리스) |
-| 적합한 것 | NestJS, BullMQ, WebSocket, SSE | Next.js, 정적 사이트 |
+| 어울리는 것 | NestJS, BullMQ, WebSocket, SSE | Next.js, 정적 사이트 |
 | Cold Start | 없음 | 있음 |
 | 비용 | 상시 과금 | 요청당 과금 |
 | Dockerfile | 지원 | 베타로 지원 (Next.js는 없어도 자동 빌드) |
@@ -75,7 +75,7 @@ EXPOSE 3001
 ## 빌드 단계에는 시크릿이 없다
 
 Railway는 빌드 단계와 실행 단계를 분리하고, 빌드 단계에는 `DATABASE_URL` 같은 시크릿을 주입하지 않는다
-그런데 Prisma 설정 파일이 로드될 때 `DATABASE_URL`을 검증하면 `prisma generate`에서 빌드가 깨진다
+근데 Prisma 설정 파일이 로드될 때 `DATABASE_URL`을 검증하면 `prisma generate`에서 빌드가 깨진다
 
 ```dockerfile
 # ✅ 더미 URL로 형식 검증만 통과시킨다, 실제 DB 연결은 실행 단계에서 일어난다
@@ -93,7 +93,7 @@ RUN pnpm install --frozen-lockfile --ignore-scripts
 
 대신 자동으로 돌던 `prisma generate`도 같이 사라진다
 그래서 위처럼 `prisma generate`를 Dockerfile에서 따로 실행해야 한다
-`--frozen-lockfile`은 lockfile 변경을 막아서 CI/CD에서 의존성 버전을 고정해준다
+Dockerfile 전체는 [Docker 글](/blog/docker)에 적었다
 
 ## Vercel 환경 변수와 CORS
 
@@ -129,7 +129,7 @@ REDIS_URL=rediss://default:password@my-redis.upstash.io:6379
 ```
 
 스킴이 `redis://`가 아니라 `rediss://`다, 끝의 `s`가 TLS를 뜻한다
-URL 스킴으로 TLS 여부를 자동 감지하게 만들어두면 로컬과 배포 환경을 같은 코드로 다룰 수 있다
+주소를 보고 TLS를 켤지 정하면 로컬과 배포 환경에서 같은 코드를 쓸 수 있다
 
 ```typescript
 function parseRedis(url: string) {
@@ -148,6 +148,6 @@ function parseRedis(url: string) {
 - 서버는 `0.0.0.0`으로 listen하고 포트는 `PORT` 환경 변수를 따른다
 - Dockerfile에 `EXPOSE`를 두지 않는다
 - 빌드 단계에는 시크릿이 없으니 `prisma generate`에는 더미 `DATABASE_URL`을 준다
-- `--ignore-scripts`를 쓰면 lifecycle로 돌던 작업은 직접 실행한다
-- 상시 프로세스(BullMQ, SSE)는 Railway, Next.js는 Vercel
+- `--ignore-scripts`를 쓰면 자동으로 돌던 작업을 직접 실행한다
+- 계속 켜져 있어야 하는 것(BullMQ, SSE)은 Railway, Next.js는 Vercel
 - 서버와 웹 도메인이 다르니 CORS 허용 도메인을 설정한다

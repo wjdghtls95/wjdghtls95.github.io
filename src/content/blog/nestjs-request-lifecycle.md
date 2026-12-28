@@ -15,7 +15,7 @@ Middleware → Guards → Interceptors (before) → Pipes → Controller → Int
 
 인증은 어디서 막아야 하는지, 에러가 나면 누가 잡는지를 JARVIS 코드로 하나씩 봤다
 
-## 어떻게 동작하나
+## 순서대로 하나씩
 
 요청 → Middleware → Guard → Interceptor → Pipe → Controller → Exception Filter(에러 시)
 
@@ -23,13 +23,13 @@ Middleware → Guards → Interceptors (before) → Pipes → Controller → Int
 
 ### Middleware
 
-Express 미들웨어와 동일하게 요청/응답 객체에 접근하는 레이어
+Express 미들웨어와 같다. 요청이 제일 먼저 지나가는 곳이다
 
 모든 요청에 적용하거나 특정 경로만 지정할 수 있다
 
-- helmet, HTTP 보안 헤더 설정으로 XSS·clickjacking 방어
-- cookie-parser, `req.cookies`로 쿠키 파싱
-- CORS, 다른 도메인에서 오는 요청 허용 설정
+- helmet: 보안 헤더를 붙인다
+- cookie-parser: 쿠키를 `req.cookies`로 꺼내 쓰게 해 준다
+- CORS: 다른 도메인에서 오는 요청을 허용한다
 
 ```typescript
 private init(): void {
@@ -44,7 +44,7 @@ private init(): void {
 
 ### Guard
 
-요청을 Controller까지 보낼지 여기서 끊을지 결정하는 레이어
+요청을 들여보낼지 여기서 막을지 정한다
 
 `CanActivate` 인터페이스를 구현해서 `true`를 반환하면 통과, `false`나 예외를 던지면 401/403으로 끝난다
 
@@ -74,9 +74,15 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
 
 `validate()`가 반환한 값이 `req.user`에 그대로 주입되고, Controller에서는 `@CurrentUser()` 데코레이터로 꺼내 쓴다
 
+### Interceptor
+
+Controller 앞뒤에서 한 번씩 돈다. 걸린 시간을 재거나 응답 모양을 똑같이 맞출 때 쓴다
+
+JARVIS에는 아직 직접 만든 Interceptor가 없다
+
 ### Pipe
 
-요청 데이터를 변환하고 유효성을 검사하는 레이어
+들어온 값을 검사하고 바꾼다
 
 `ValidationPipe`가 class-validator 데코레이터 기반으로 DTO를 검증하고, 통과 못하면 400으로 떨어진다
 
@@ -86,7 +92,7 @@ JARVIS는 `CoreModule`에서 `APP_PIPE` 토큰으로 `ValidationPipe`를 전역 
 
 ### Exception Filter
 
-모든 예외를 잡아서 HTTP 응답으로 바꾸는 레이어
+예외를 잡아서 응답으로 바꾼다
 
 `@Catch()`로 잡을 예외 타입을 지정할 수 있고 비워두면 전부 잡는다
 
@@ -122,22 +128,22 @@ export class AllExceptionFilter implements ExceptionFilter {
 
 분기 결과는 이렇게 나뉜다
 
-- DomainException, 해당 HTTP 상태코드 + 도메인 에러 코드
-- Prisma P2025 (Record not found), 404
-- Prisma P2002 (Unique constraint), 409
-- 나머지, 500 + Sentry 캡처
+- DomainException: 에러마다 정해 둔 상태 코드
+- Prisma P2025(없는 데이터): 404
+- Prisma P2002(이미 있는 값): 409
+- 나머지: 500을 보내고 Sentry에 남긴다
 
-## 삽질한 것
+## 필터가 못 잡는 에러
 
 **SSE 스트리밍 시작 후 던진 예외는 AllExceptionFilter가 못 잡는다**
 
 `res.flushHeaders()`가 호출된 순간 HTTP 헤더가 이미 전송돼서 상태 코드를 더는 바꿀 수 없기 때문
 
-그래서 헤더를 커밋하기 전에 소유권 체크부터 끝내야 한다
+그래서 헤더를 보내기 전에 권한부터 확인해야 한다
 
 JARVIS는 `message.controller.ts`에서 `flushHeaders()`를 부르기 전에 `getConversationOrThrow()`로 소유권을 먼저 확인한다
 
-**`APP_FILTER`와 `useGlobalFilters()`는 DI 여부가 다르다**
+**`useGlobalFilters()`로 등록하면 주입을 못 받는다**
 
 ```typescript
 // 수동 생성이라 HttpAdapterHost 같은 의존성을 주입받지 못함

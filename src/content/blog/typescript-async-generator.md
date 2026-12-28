@@ -12,15 +12,15 @@ AI 채팅을 보면 답이 조금씩 이어서 나온다. JARVIS에서는 이걸
 
 Claude API든 OpenAI든 스트리밍 응답은 전부 SSE(Server-Sent Events) 청크를 하나씩 보내는 방식이다. 서버는 이 청크를 받아서 클라이언트로 다시 보내야 하는데, 이때 `async function*`을 쓴다
 
-## 왜 필요한가
+## return으로는 안 된다
 
 일반 `return`은 한 번에 값을 다 돌려준다. 스트리밍이 안 된다
 
 `for...of`는 동기 Iterable만 순회한다. `Promise`가 섞인 비동기 스트림을 처리하면 타입 에러가 난다
 
-`async function*` + `for await...of`를 조합하면 **값을 하나씩 생산 → 소비**하는 흐름을 만들 수 있다. 각 `yield`마다 일시 중단되고, 소비자가 처리를 마치면 재개된다
+`async function*` + `for await...of`를 조합하면 값을 하나씩 주고받을 수 있다. `yield`에서 멈췄다가, 받은 쪽이 다 쓰고 나면 이어서 한다
 
-## 어떻게 동작하나
+## yield마다 멈춘다
 
 ```ts
 async function* generator() {
@@ -30,11 +30,9 @@ async function* generator() {
 }
 
 for await (const value of generator()) {
-  console.log(value) // '첫 번째' → '두 번째' → '세 번째' 순서 보장
+  console.log(value) // '첫 번째' → '두 번째' → '세 번째' 순서대로
 }
 ```
-
-`yield`마다 generator가 멈추고, `for await`가 값을 받아 처리한 뒤 다음 `yield`로 넘어간다. 순서가 보장된다
 
 ## for...of와 for await...of 차이
 
@@ -89,17 +87,17 @@ for await (const rawLine of round1Stream) {
 
 `inferenceClient.streamChat()`이 Claude API SSE 청크를 하나씩 yield하고, `streamMessage()`가 그걸 받아서 다시 yield한다. Controller가 그걸 받아서 클라이언트로 보낸다
 
-**중첩 파이프라인**: inference 서버 → `inferenceClient` → `messageService` → Controller → 브라우저
+지나가는 순서는 이렇다: inference 서버 → `inferenceClient` → `messageService` → Controller → 브라우저
 
-각 레이어가 async generator를 받아서 처리하고 다시 yield하는 구조다. 중간에 다 모아두는 곳이 없어서 청크가 오는 대로 브라우저까지 간다
+받은 걸 바로 다시 내보낸다. 중간에 다 모아두는 곳이 없어서 청크가 오는 대로 브라우저까지 간다
 
 ## 조심할 것
 
 **`return value`는 generator를 종료**시킨다. `yield value`가 아니면 스트리밍이 그 시점에 끝난다
 
-**`finally`는 항상 실행**된다. `break`로 루프를 탈출하거나, 예외가 던져지거나, generator가 끝까지 소비돼도 마찬가지다. JARVIS의 `streamMessage()`에서 `finally`가 DB 저장과 대화 제목 생성을 담당하는 이유다. generator가 어디서 끊겨도 정리가 된다
+**`finally`는 항상 실행**된다. `break`로 빠져나가도, 에러가 나도, 끝까지 다 돌아도 실행된다. 그래서 JARVIS의 `streamMessage()`는 DB 저장과 대화 제목 만들기를 `finally`에 뒀다
 
-**에러 처리**: generator 내부에서 throw가 나면 `for await` 루프 밖으로 전파된다. 호출자가 `try/catch`로 잡아야 한다
+**에러 처리**: generator 안에서 난 에러는 `for await` 밖으로 나온다. 부르는 쪽에서 `try/catch`로 잡아야 한다
 
 ```ts
 // ✅ 에러가 for await 밖으로 전파됨

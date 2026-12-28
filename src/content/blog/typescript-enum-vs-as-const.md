@@ -10,7 +10,7 @@ rewritten: true
 
 ## enum의 컴파일 결과
 
-TypeScript에서 enum을 쓰면 런타임에 실제 JavaScript 객체가 생긴다
+TypeScript에서 enum을 쓰면 컴파일한 뒤에도 JavaScript 객체가 남는다
 
 ```typescript
 enum Direction {
@@ -49,7 +49,7 @@ const Direction = {
 };
 ```
 
-`as const`는 TypeScript 전용 키워드다. 런타임엔 평범한 객체고, 사용하지 않으면 번들러가 제거한다
+`as const`는 컴파일하면 사라지고 평범한 객체만 남는다. 안 쓰면 번들러가 지워 준다
 
 ## 타입 추출
 
@@ -65,11 +65,11 @@ type DirectionValue = typeof Direction[keyof typeof Direction];
 // "UP" | "DOWN"
 ```
 
-익숙해지면 자연스럽지만, 처음엔 `typeof Direction[keyof typeof Direction]`이 낯설다. enum은 타입 이름 자체가 유니온 역할을 해서 별도 추출이 필요 없다
+익숙해지면 자연스럽지만, 처음엔 `typeof Direction[keyof typeof Direction]`이 낯설다. enum은 이름을 그대로 타입으로 쓰면 돼서 이런 게 필요 없다
 
 ## 숫자 enum의 역방향 매핑
 
-숫자 enum에는 특수한 동작이 있다
+숫자 enum은 조금 다르게 움직인다
 
 ```typescript
 enum Status {
@@ -80,7 +80,7 @@ enum Status {
 console.log(Status[0]); // "Active"
 ```
 
-값으로 이름을 역조회할 수 있다. 컴파일 결과를 보면 이유가 명확하다
+값으로 이름을 거꾸로 찾을 수 있다. 컴파일해 보면 왜 그런지 보인다
 
 ```javascript
 var Status;
@@ -94,7 +94,7 @@ var Status;
 
 ## const enum은 왜 잘 안 쓰나
 
-`const enum`이라는 변형도 있다. 컴파일 타임에 값을 직접 인라이닝하고 런타임 객체를 생성하지 않는다
+`const enum`이라는 변형도 있다. 컴파일할 때 값을 그 자리에 바로 넣어 버려서 객체가 안 남는다
 
 ```typescript
 const enum Direction {
@@ -113,7 +113,7 @@ const d = "UP"; // enum 객체 자체는 사라짐
 
 남는 코드가 없어서 좋아 보이지만, 파일을 하나씩 따로 변환하는 도구에서는 다른 파일에 있는 값을 못 읽는다. 라이브러리가 내보낸 `const enum`은 `isolatedModules`를 켜면 쓸 수 없어서 피하는 편이 낫다
 
-## 실제로 뭘 쓸 것인가
+## 그래서 뭘 쓰나
 
 대부분의 경우 `as const`가 낫다
 
@@ -124,7 +124,7 @@ enum Theme {
   Dark = "dark",
 }
 
-// ✅ 같은 타입 안전성, 더 가벼운 번들
+// ✅ 타입 검사는 똑같이 되고 코드는 덜 남는다
 const Theme = {
   Light: "light",
   Dark: "dark",

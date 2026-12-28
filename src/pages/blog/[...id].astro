@@ -116,7 +116,7 @@ const jsonld = {
       <div class="mb-6 space-y-2">
         {updatedByPosts.map((u) => (
           <div class="border-l-2 border-accent py-1 pl-4 text-sm">
-            <span class="font-medium">이 글은 이후 업데이트됐어요</span>
+            <span class="font-medium">이 글 뒤에 새로 쓴 글이 있습니다</span>
             {u.change && <span>. {u.change}</span>}
             {u.target && (
               <>
@@ -134,7 +134,7 @@ const jsonld = {
       <div class="mb-6 space-y-2">
         {evolvedFromPosts.map((e) => (
           <div class="border-l-2 border-accent py-1 pl-4 text-sm">
-            <span class="font-medium">이전 프로젝트({e.project})에서 이어지는 글이에요</span>
+            <span class="font-medium">이전 프로젝트({e.project})에서 이어지는 글입니다</span>
             {e.change && <span>. {e.change}</span>}
             {e.target && (
               <>

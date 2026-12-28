@@ -41,7 +41,7 @@ TTL을 24시간으로 잡아두면 다음 날엔 알아서 만료돼서 따로 �
 
 ## CacheService로 감싸기
 
-JARVIS 서버는 ioredis 클라이언트를 CacheService 하나로 감싸서 get, set, del만 쓸 수 있게 했다
+JARVIS 서버는 ioredis 클라이언트를 CacheService 하나로 감싸서 필요한 기능만 꺼내 쓴다
 
 ```typescript
 @Injectable()
@@ -91,7 +91,7 @@ BullModule.forRoot({
   connection: { host: 'localhost', port: 6379 },
 })
 
-// Upstash Redis (TLS 필수)
+// Upstash Redis는 TLS로만 붙는다
 BullModule.forRoot({
   connection: {
     host: REDIS_HOST,
@@ -124,7 +124,7 @@ REDIS_URL=rediss://default:password@my-redis.upstash.io:6379
 
 URL을 host, port로 쪼개서 옵션 객체로 넘기면 `rediss://`라는 정보가 사라진다. 그래서 `tls` 옵션을 안 넣으면 TLS 없이 붙으려다 연결이 실패한다
 
-빈 객체 `{}`라도 넣어야 TLS가 켜진다
+빈 객체 `{}`라도 넣어야 켜진다
 
 ```typescript
 function parseRedis(url: string) {
@@ -144,8 +144,8 @@ URL을 직접 파싱해서 스킴으로 TLS를 정하면 로컬은 평문, 배�
 
 - 저장 전 `JSON.stringify`, 읽은 뒤 `null` 체크 후 `JSON.parse`
 - TTL 단위는 `'EX'`가 초, `'PX'`가 밀리초
-- `rediss://`면 `tls: {}` 필수
-- 캐시 키와 BullMQ 키는 prefix로 분리
+- `rediss://`면 `tls: {}`를 꼭 넣는다
+- 캐시 키에는 앞에 이름을 붙여서 BullMQ 키와 나눈다
 - 큐가 같이 있으면 `maxmemory-policy`는 `noeviction`
 - TTL만 믿지 말고, 원본이 바뀌었을 때 캐시를 어떻게 지울지도 정해두기
 

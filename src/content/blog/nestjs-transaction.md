@@ -13,11 +13,11 @@ delete는 됐는데 create가 실패하면 데이터가 반쪽만 남는다
 
 `@nestjs-cls/transactional`의 `@Transactional()`을 쓰면 데코레이터 하나로 묶을 수 있다
 
-CLS가 뭔지, HTTP 요청이 아닌 BullMQ에서도 되는지까지 같이 적었다
+어떻게 되는 건지, BullMQ에서도 되는지까지 적었다. 이걸 왜 쓰게 됐는지는 [CLS 글](/blog/cls)에 있다
 
-## 어떻게 동작하나
+## tx를 CLS에 넣어 둔다
 
-`@Transactional()`이 CLS(Continuation Local Storage)에 트랜잭션 컨텍스트를 주입하면, 같은 async 실행 체인에서 호출되는 모든 Repository가 자동으로 같은 tx 클라이언트를 쓴다
+`@Transactional()`이 CLS라는 저장소에 트랜잭션(`tx`)을 넣어 둔다. 그 안에서 불린 Repository는 전부 같은 `tx`를 꺼내 쓴다
 
 ![다이어그램](/diagrams/nestjs-transaction-1.svg)
 
@@ -45,9 +45,9 @@ BullMQ worker는 HTTP 요청이 아니라서 CLS 미들웨어가 실행되지 �
 
 HTTP 미들웨어가 없어도 데코레이터가 알아서 만든다
 
-## JARVIS에서 실제로 어떻게 썼나
+## 토큰을 바꿀 때 썼다
 
-Refresh Token Rotation에서 구 토큰 삭제와 신규 토큰 생성이 같이 성공하거나 같이 실패해야 하는 지점에 붙였다
+Refresh Token을 새것으로 바꿀 때는 옛 토큰을 지우고 새 토큰을 만든다. 둘 중 하나만 되면 안 돼서 여기에 붙였다
 
 ```typescript
 @Transactional()
@@ -62,10 +62,10 @@ private async rotate(oldToken: string): Promise<TokenPair> {
 }
 ```
 
-공식 예제와 다른 점 두 가지
+두 가지를 신경 썼다
 
-- `private` 메서드에 직접 붙임, `public`인 `rotateRefreshToken()`이 이 함수를 호출하는 구조
-- 세션 무효화(`handleReuseDetected`)는 tx 밖에서 실행, 롤백에 말려들면 보안 조치 자체가 취소돼버림
+- `private` 메서드에 붙이고 밖에서는 `rotateRefreshToken()`을 부른다
+- 세션을 끊는 일은 트랜잭션 밖에서 한다. 안에 있으면 예외가 날 때 같이 되돌아간다
 
 ```typescript
 async rotateRefreshToken(oldToken: string): Promise<TokenPair> {
@@ -80,9 +80,9 @@ async rotateRefreshToken(oldToken: string): Promise<TokenPair> {
 }
 ```
 
-BullMQ 쪽은 메모리 추출 job에서 같은 패턴을 쓴다
+BullMQ에서는 기억을 추출하는 잡에 똑같이 붙였다
 
-메시지에서 뽑아낸 기억 여러 개를 저장할 때, 하나라도 실패하면 전부 롤백돼야 부분 저장으로 데이터가 꼬이지 않는다
+기억 여러 개를 저장하다가 하나라도 실패하면 전부 되돌린다
 
 ```typescript
 @Transactional() // BullMQ worker에서도 동작
@@ -94,7 +94,7 @@ async process(job: Job<MemoryExtractJobData>): Promise<void> {
 
 이 코드는 AI 호출까지 트랜잭션 안에 있어서 답을 기다리는 동안 DB 연결을 잡고 있다. DB 작업만 묶는 방법은 [CLS 글](/blog/cls)에 적었다
 
-## 삽질한 것
+## 알고 있던 것과 달랐다
 
 **`this.method()`로 불러도 트랜잭션이 걸린다**
 
@@ -104,11 +104,11 @@ Spring의 `@Transactional`은 프록시를 거쳐야 해서 같은 클래스 안
 
 **PostgreSQL은 트랜잭션 안에서 에러 한 번 나면 그 뒤 쿼리를 전부 거부한다**
 
-트랜잭션이 aborted state로 들어가서 커밋도 롤백 전까지는 후속 쿼리가 안 먹힌다
+되돌리기 전까지는 다른 쿼리도 다 실패한다
 
 구글 로그인에서 유저를 찾거나 새로 만드는 함수에 `@Transactional()`을 안 붙인 이유가 이거다
 
-실패 시 catch 블록에서 재조회 쿼리를 날려야 하는데, tx 안에 있으면 그 재조회 자체가 막힌다
+이미 있는 사용자라서 실패하면 다시 조회해야 하는데, 트랜잭션 안이면 그 조회도 막힌다
 
-catch 블록에서 DB 재쿼리가 필요한 함수는 애초에 tx 밖에 둬야 한다
+에러를 잡고 나서 다시 조회하는 함수는 트랜잭션 밖에 둬야 한다
 

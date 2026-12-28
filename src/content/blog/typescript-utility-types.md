@@ -10,7 +10,7 @@ qa_done: true
 
 `UpdateUserDto`를 만들 때 `User` 타입 프로퍼티를 일일이 복사하고, `User`가 바뀌면 DTO도 따로 수정하고 있다면 유틸리티 타입을 써볼 만하다
 
-유틸리티 타입은 기존 타입을 변환해 새 타입을 만드는 내장 제네릭이다. 내부적으로 Mapped Types와 Conditional Types로 구현되어 있고, 별도 설치 없이 바로 쓸 수 있다
+유틸리티 타입은 있는 타입을 바꿔서 새 타입을 만들어 준다. TypeScript에 들어 있어서 바로 쓰면 된다. 안에서 어떻게 생겼는지는 [Mapped Types 글](/blog/typescript-mapped-conditional-types)에 적었다
 
 ## 어떤 게 있나
 
@@ -50,7 +50,7 @@ const DB_CONFIG: Readonly<DbConfig> = {
 };
 ```
 
-`Partial`은 **shallow**라서 1단계만 optional로 만들고 중첩 객체 내부는 건드리지 않는다
+`Partial`은 바깥 한 겹만 optional로 바꾼다. 안에 든 객체는 그대로다
 
 ```ts
 interface Config {
@@ -101,7 +101,7 @@ type Wrong = Omit<User, 'passworHash'>; // 'passwordHash' 오타 — 그냥 통�
 
 ## Record\<K, V\>
 
-키-값 맵 타입이다. `{ [key: string]: V }` 대신 `Record`를 쓰면 키 타입을 더 정밀하게 제어할 수 있다
+키와 값이 짝지어진 객체의 타입이다. 키로 뭐가 올 수 있는지도 정할 수 있다
 
 ```ts
 // ✅ 에러 코드 → 메시지 맵
@@ -136,7 +136,7 @@ type DefiniteTitle = NonNullable<Conversation['title']>; // string (null 제거)
 
 ## ReturnType\<T\> / Parameters\<T\> + Awaited\<T\>
 
-함수 반환 타입이나 파라미터 타입을 별도로 선언하지 않아도 된다. 함수 시그니처가 바뀌면 타입도 자동으로 갱신된다
+함수가 뭘 받고 뭘 돌려주는지 따로 안 적어도 된다. 함수가 바뀌면 타입도 같이 바뀐다
 
 ```ts
 async function generateTokenPair(userId: string): Promise<TokenPair> { ... }
@@ -144,11 +144,11 @@ async function generateTokenPair(userId: string): Promise<TokenPair> { ... }
 type TokenPairResult = ReturnType<typeof generateTokenPair>;            // Promise<TokenPair>
 type TokenPairResolved = Awaited<ReturnType<typeof generateTokenPair>>; // TokenPair
 
-// ✅ 파라미터 타입 추출 — 함수 시그니처와 동기화 유지
+// ✅ 파라미터 타입 꺼내기. 함수가 바뀌면 같이 바뀐다
 type GenerateTokenParams = Parameters<typeof generateTokenPair>; // [userId: string]
 ```
 
-`Awaited`는 `Promise`를 재귀적으로 unwrap한다. `Promise<Promise<User>>` 같은 중첩 케이스도 `User`까지 풀어낸다
+`Awaited`는 `Promise` 안에 든 타입을 꺼낸다. `Promise<Promise<User>>`처럼 겹쳐 있어도 `User`가 나온다
 
 ## 여러 개를 겹쳐 쓰기
 
@@ -165,7 +165,7 @@ type UpdateUserInput = Partial<Pick<User, 'name' | 'timezone' | 'locale'>>;
 type SafeUserResponse = Omit<User, 'passwordHash' | 'deletedAt'>;
 ```
 
-`Partial<Pick<User, 'name' | 'timezone' | 'locale'>>` 조합을 자주 쓴다. 수정 가능한 필드를 명시적으로 제한하면서, 그 중 어떤 것을 보낼지는 자유롭게 선택할 수 있다
+`Partial<Pick<...>>`을 자주 쓴다. 고칠 수 있는 필드만 골라 놓고, 그중에서 보내고 싶은 것만 보내면 된다
 
 두 개까지 겹치면 그 자리에 쓰고, 더 겹치면 이름을 붙여 뺀다
 
@@ -193,4 +193,4 @@ type A = Pick<User, 'passworHash'>;   // ❌ 컴파일 에러
 type B = Omit<User, 'passworHash'>;   // ✅ 에러 없음 — passwordHash가 그대로 남음
 ```
 
-민감 정보를 제외할 목적으로 `Omit`을 쓸 때 오타가 있으면 컴파일은 통과하지만 필드가 실제로 제외되지 않는다. API 응답 타입에서 쓰면 의도치 않게 데이터가 노출될 수 있다
+비밀번호를 빼려고 `Omit`을 썼는데 오타가 나면 안 빠진다. 게다가 `Omit`은 타입에서만 뺀다. 실제 응답에서는 코드로 직접 빼야 한다

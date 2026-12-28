@@ -1,5 +1,5 @@
 ---
-title: "유니온과 인터섹션, |와 & 제대로 쓰기"
+title: "타입 합치기, |랑 &는 언제 쓸까"
 description: "이거 아니면 저거, 이것도 저것도. 타입 가드와 빠진 경우를 잡는 방법까지"
 date: "2026-07-31"
 tags: ["TypeScript"]
@@ -130,7 +130,7 @@ function process(data: User | AdminUser) {
 
 같은 확인을 여기저기서 하고 있다면 함수로 빼면 된다
 
-그런데 반환 타입을 `boolean`으로 두면 함수 밖에서는 타입이 안 좁혀진다. `e is DomainException`이라고 써야 한다
+근데 반환 타입을 `boolean`으로 두면 함수 밖에서는 타입이 안 좁혀진다. `e is DomainException`이라고 써야 한다
 
 ```ts
 // ❌ boolean 반환 — 타입 좁히기 안 됨

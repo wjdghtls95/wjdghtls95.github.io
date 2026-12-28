@@ -1,6 +1,6 @@
 ---
 title: "NestJS SSE를 공식 방식대로 안 쓴 이유"
-description: "AI 답변을 만들어지는 대로 흘려보내려고 @Sse() 대신 AsyncGenerator를 골랐다"
+description: "AI 답변을 만들어지는 대로 보여 주려고 @Sse() 대신 AsyncGenerator를 골랐다"
 date: "2026-08-27"
 tags: ["NestJS", "TypeScript"]
 qa_done: true
@@ -78,15 +78,15 @@ JARVIS AI 방식은 `flushHeaders()` 호출 전에 소유권 검증을 끝내서
 - 브라우저가 `POST /conversations/:id/messages` 요청
 - NestJS가 `Content-Type: text/event-stream` 헤더 설정하고 `flushHeaders()`
 - NestJS가 FastAPI 추론 서버에 `/chat/stream`으로 요청, 연결 유지
-- 텍스트 청크가 올 때마다 추론 서버 → NestJS → 브라우저로 그대로 릴레이
+- 글이 조금씩 올 때마다 NestJS가 브라우저로 그대로 넘김
 - 중간에 `tool_use` 이벤트가 오면 NestJS가 캘린더 API 같은 실제 동작을 실행하고, 결과를 다시 추론 서버에 보내 2차 스트림을 이어받음
 - 추론 서버가 `[DONE]`을 보내면 NestJS도 `[DONE]`을 한 번 더 쓰고 `res.end()`로 연결 종료
 
 ## AsyncGenerator로 스트림 만들기
 
-Observable 방식은 옵저버 패턴으로 `next()` / `complete()`를 호출하는 구조다
+Observable은 `next()`와 `complete()`를 불러서 값을 보낸다
 
-AsyncGenerator는 그냥 `yield`로 값을 흘려보내는 구조라 흐름이 더 직선적이다
+AsyncGenerator는 그냥 `yield`로 내보내면 돼서 위에서 아래로 읽힌다
 
 ```typescript
 ✅ JARVIS AI 실제 코드 — message.service.ts
@@ -140,14 +140,13 @@ async *streamChat(payload: ChatStreamPayload): AsyncGenerator<string> {
 }
 ```
 
-SSE 이벤트는 `data: ...\n\n` 형식으로, 페이로드 뒤에 이중 개행을 붙여 이벤트를 구분한다
+SSE 이벤트는 `data: ...\n\n` 형식으로, 내용 뒤에 줄바꿈 두 개를 붙여 이벤트를 나눈다
 
 `buffer.split('\n\n')`으로 프레임을 나누고, `frames.pop()`으로 마지막 미완성 프레임은 버퍼에 남겨둔다
 
-## 삽질한 것
+## 막히기 쉬운 것
 
-- `res.flushHeaders()` 전에 예외를 던져야 에러 응답이 가능하다, 헤더가 커밋된 후에는 상태 코드를 바꿀 수 없다
-- `@Res()`를 쓰면 `passthrough` 기본값이 `false`라 NestJS interceptor가 응답을 가로채지 않는다, `@Res({ passthrough: true })`로 바꾸면 이 흐름과 충돌
+- `@Res()`를 쓰면 응답을 직접 끝내야 한다. `passthrough: true`로 바꾸면 NestJS도 응답을 보내려고 해서 부딪힌다
 - `TextDecoder`에 `stream: true` 옵션이 빠지면 한글 같은 멀티바이트 문자가 청크 경계에서 깨진다
 - `frames.pop()`으로 덜 온 조각을 남겨 두지 않으면 청크 경계에서 이벤트가 잘린 채로 나간다
-- 추론 서버가 이미 `[DONE]`을 보내도, NestJS가 별도로 `[DONE]`을 한 번 더 써야 클라이언트가 스트림 종료를 인식한다
+- 추론 서버가 보낸 `[DONE]`은 NestJS에서 멈춘다. 브라우저에도 끝났다고 따로 알려 줘야 한다

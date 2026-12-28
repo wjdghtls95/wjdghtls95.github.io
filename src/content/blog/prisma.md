@@ -13,16 +13,16 @@ Prisma는 `schema.prisma`에서 TypeScript 타입을 자동 생성해서 컴파�
 
 마이그레이션도 관계 조회도 이 스키마 파일 하나에서 시작한다
 
-## 어떻게 동작하나
+## 스키마를 쓰면 타입이 생긴다
 
-`schema.prisma`를 정의하면 `prisma generate`가 TypeScript 클라이언트를 만들고, Repository는 그 클라이언트로 타입 안전하게 쿼리한다
+`schema.prisma`를 정의하면 `prisma generate`가 TypeScript 클라이언트를 만들고, Repository에서는 그걸로 DB를 쓴다. 컬럼 이름을 틀리면 컴파일이 안 된다
 
 ![다이어그램](/diagrams/prisma-1.svg)
 
-모델 정의 규칙
+모델은 이렇게 적었다
 
 - 모델명은 PascalCase, 테이블명은 snake_case (`@@map`으로 분리)
-- 관계는 `@relation` 데코레이터 + `onDelete` 정책 명시
+- 관계는 `@relation`으로 적고, 지울 때 어떻게 할지(`onDelete`)도 적는다
 - soft delete는 `isDeleted`, `deletedAt` 컬럼으로 처리
 
 ```prisma
@@ -52,11 +52,11 @@ model RefreshToken {
 
 공식 예제는 `autoincrement()` id를 쓰는데, 여기서는 `uuid()`로 바꿨다
 
-분산 환경에서 여러 서버가 동시에 insert해도 id 충돌이 안 나기 때문이다
+서버가 여러 대여도 id가 안 겹친다
 
 `@@index([userId])`도 직접 추가했다
 
-Prisma는 외래키에 인덱스를 자동으로 안 만들어준다, 안 넣으면 `findFirst` 같은 쿼리가 풀 스캔을 탄다
+Prisma는 외래키에 인덱스를 알아서 만들어 주지 않는다. 안 넣으면 찾을 때마다 테이블을 처음부터 끝까지 읽는다
 
 ### migrate dev와 db push는 뭐가 다른가
 
@@ -85,10 +85,6 @@ await db.refreshToken.findUnique({ where: { token } });
 await db.memory.findFirst({ where: { userId, category: 'FACT' } });
 ```
 
-`findFirst`는 인덱스가 없으면 풀 스캔으로 이어진다
-
-`@@index([userId])`를 빼먹으면 여기서 느려진다
-
 ### N+1은 include로 줄인다
 
 목록 조회 후 각 항목마다 연관 데이터를 따로 조회하면 N+1이 생긴다
@@ -108,17 +104,15 @@ const conversations = await prisma.conversation.findMany({
 });
 ```
 
-## 실제로 뭘 쓸 것인가
+## 이렇게 정했다
 
 토큰처럼 유니크 필드로 찾을 때는 `findUnique`, 그 밖의 조건은 `findFirst`를 쓴다
 
 외래키 컬럼에는 예외 없이 `@@index`를 붙였다
 
-Prisma가 자동으로 챙겨주지 않는 부분이라 빠뜨리면 나중에 쿼리 성능에서 티가 난다
-
 목록과 연관 데이터를 같이 읽어야 하면 반복문 대신 `include`를 쓴다
 
-## 삽질한 것
+## 막혔던 것
 
 **Prisma CLI가 로컬 개발 환경에서 크래시난 적이 있다**
 
@@ -130,10 +124,10 @@ Prisma가 자동으로 챙겨주지 않는 부분이라 빠뜨리면 나중에 �
 
 `@relation`을 걸어도 Prisma가 인덱스를 알아서 추가해주지 않는다
 
-외래키로 쓰는 컬럼마다 `@@index`를 직접 붙여야 한다, 안 그러면 조회가 늘어날수록 느려지는 걸 나중에야 알아차리게 된다
+처음에는 티가 안 나다가 데이터가 쌓이면 느려진다
 
 **빌드 시점에 `DATABASE_URL`이 없으면 `prisma generate`가 실패한다**
 
-실제 DB에 연결하는 건 아닌데도 환경변수 존재 자체는 검증한다
+DB에 연결하지도 않으면서 환경변수가 있는지는 본다
 
 빌드용 더미 값(`postgresql://x:x@localhost:5432/x`)을 넣어주면 넘어간다

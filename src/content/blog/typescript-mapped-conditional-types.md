@@ -1,6 +1,6 @@
 ---
 title: "타입으로 타입을 만드는 Mapped, Conditional Types"
-description: "JARVIS 기억은 단계마다 할 수 있는 작업이 다르다. 잘못된 조합을 컴파일에서 막은 방법"
+description: "Partial과 Pick이 안에서 어떻게 생겼는지 직접 만들어 봤다. JARVIS의 기억 단계에 쓴다면 어떤 모양일지도 적었다"
 date: "2026-08-11"
 tags: ["TypeScript"]
 qa_done: true
@@ -14,9 +14,9 @@ JARVIS는 기억을 세 단계로 나눠서 저장하는데, 단계마다 할 �
 
 if문으로 막자니 어디선가 빠뜨릴 것 같고, 타입으로 막자니 비슷한 정의가 자꾸 늘어났다
 
-그래서 타입을 직접 쓰지 않고 계산해서 만드는 Mapped Types와 Conditional Types를 썼다. 잘못 섞으면 컴파일할 때 걸린다
+이럴 때 쓸 수 있는 게 Mapped Types와 Conditional Types다. 타입을 하나하나 쓰지 않고, 있는 타입에서 계산해 만든다
 
-## 왜 이 기술이 필요한가
+## DTO를 손으로 베껴 쓰면
 
 `User`를 수정하는 DTO를 만든다고 하면 보통 이렇게 시작한다
 
@@ -204,7 +204,9 @@ type AuthResult = Awaited<ReturnType<typeof AuthService.prototype.rotateRefreshT
 
 서비스 쪽 반환 타입이 바뀌면 여기도 같이 바뀐다
 
-## JARVIS에서는 어떻게 썼나
+## 기억 단계에 써 보면
+
+아래 타입은 JARVIS의 기억 단계를 놓고 만들어 본 예시다. JARVIS 코드에는 아직 안 넣었다
 
 ### 단계마다 할 수 있는 작업 적어 두기
 
@@ -245,18 +247,17 @@ type PinnedMemory = MemoryWithTier<'CORE'>
 type UnpinnedMemory = MemoryWithTier<'SEARCHABLE'>
 ```
 
-다만 지금 서비스 코드에는 안 넣었고 Prisma의 `Memory`를 그대로 돌려준다. 응답 DTO에서 tier를 좁혀야 할 때 쓸 만한 방법이다
+지금 JARVIS는 Prisma의 `Memory`를 그대로 돌려준다. 응답에서 tier를 하나로 못 박고 싶을 때 쓸 만하다
 
 ### ARCHIVED는 읽기 전용으로 내보내기
 
 ```ts
-type WritableMemoryFields = KeysOfType<Memory, string | number>  // 수정 가능한 필드만
 type ArchivedMemoryResponse = Readonly<Pick<Memory, 'id' | 'content' | 'createdAt' | 'tier'>>
 ```
 
 `Readonly`로 감쌌으니 받은 쪽에서 값을 바꾸려고 하면 타입 에러가 난다
 
-### 서비스 코드
+### 지금 JARVIS에 있는 코드
 
 핀은 10개까지만 꽂을 수 있다. 그 확인은 트랜잭션 안(`pinMemoryInTx`)에서 한다
 
@@ -266,12 +267,12 @@ async pinMemory(userId: string, id: string): Promise<Memory> {
 
   if (!before) throw new DomainException(DOMAIN_ERRORS.MEMORY_NOT_FOUND)
 
-  // 이미 CORE면 early return — 불필요한 트랜잭션 없음
+  // 이미 CORE면 그대로 돌려준다
   if (before.tier === 'CORE') return before
 
   const updated = await this.pinMemoryInTx(userId, id)
 
-  // Qdrant sync는 best-effort — 실패해도 DB 상태가 정답
+  // Qdrant 반영은 실패해도 넘어간다. DB에 있는 값이 맞는 값이다
   await this.warnService.guard(
     this.inferenceClient.updateMemoryTier(id, 'CORE'),
     SERVICE_WARN_ERRORS.MEMORY_TIER_SYNC_FAILED,

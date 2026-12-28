@@ -56,7 +56,7 @@ Promise를 모듈 스코프에 선언해두면 한 spec 파일 안에서는 `des
 
 ## 트랜잭션 프록시가 하는 일
 
-싱글톤 모듈을 만들 때 실제 DB 클라이언트 대신 트랜잭션 프록시 클라이언트를 주입한다 (`@chax-at/transactional-prisma-testing` 같은 라이브러리가 이 프록시를 만들어줌)
+앱을 만들 때 실제 DB 클라이언트 대신 트랜잭션 프록시 클라이언트를 주입한다 (`@chax-at/transactional-prisma-testing` 같은 라이브러리가 이 프록시를 만들어줌)
 
 ```ts
 const helper = new PrismaTestingHelper(prisma);
@@ -87,11 +87,11 @@ afterEach: rollback → 데이터 전부 사라짐
 
 `new DatabaseService()`를 직접 생성해서 쓰면 이 프록시를 안 거치니까 트랜잭션 밖에서 진짜로 INSERT된다
 
-override 안 하면 mock을 아무리 잘 짜도 소용없다
+그러면 테스트가 끝나도 데이터가 남는다
 
 ## Factory로 테스트 데이터 만들기
 
-매 테스트마다 필요한 엔티티를 직접 만들면 코드가 길어지고 중복도 심하다
+테스트마다 데이터를 직접 만들면 코드가 길어지고 자꾸 겹친다
 
 ```ts
 export class ConversationFactory {
@@ -113,17 +113,17 @@ Factory도 `module.get(DatabaseService)`로 DB를 가져오니까 여기서 만�
 
 테스트 끝나면 자동으로 사라진다는 뜻
 
-## 뭘 테스트해야 하나
+## 뭘 테스트할까
 
 API가 200이나 201을 반환하는지는 코드만 읽어도 알 수 있다
 
-의미 있는 건 비즈니스 조건이 갈리는 지점이다
+볼 만한 건 조건에 따라 결과가 달라지는 곳이다
 
 ```ts
 // ❌ 코드 읽으면 알 수 있는 것
 it('conversation 생성 → 201 반환', ...)
 
-// ✅ 실제 비즈니스 변수가 달라질 때의 분기
+// ✅ 조건에 따라 결과가 달라지는 것
 it('ARCHIVED conversation은 목록에서 제외됨', ...)
 it('다른 유저의 conversation → FORBIDDEN', ...)
 it('isIncomplete 메시지는 inference context에서 제외됨', ...)
@@ -132,9 +132,9 @@ it('다른 유저 memory 삭제 → FORBIDDEN 아닌 NOT_FOUND', ...)
 
 마지막 케이스가 특히 그렇다
 
-리소스가 없는 것과 권한이 없는 것을 같은 응답으로 처리하는 이유는 존재 여부 자체를 노출하지 않기 위해서다
+남의 것이라서 안 된다고 하면 그게 있다는 걸 알려 주는 셈이다. 그래서 없는 것처럼 답한다
 
-테스트 이름을 시나리오로 쓰면 구현이 바뀌어도 테스트 의도는 안 바뀐다
+이름을 이렇게 상황으로 적어 두면 코드가 바뀌어도 뭘 보는 테스트인지 알 수 있다
 
 ## mock 상태 공유 막기
 
@@ -151,9 +151,8 @@ beforeEach(() => {
 
 한 테스트에서만 동작을 바꾸려면 `mockResolvedValueOnce(...)`를 쓴다. `resetAllMocks()`는 기본 동작까지 지워서 다시 설정해야 한다
 
-## 삽질한 것
+## 막히기 쉬운 것
 
-- `--runInBand`를 빼먹으면 여러 파일이 테스트 DB 하나에 동시에 붙음, 테스트 스크립트에 이 옵션이 있는지부터 확인
-- 스키마 바꾸고 테스트 DB에 반영 안 함, 마이그레이션 도구로 테스트용 DB URL 지정해서 스키마 push 따로 해줘야 함
-- 트랜잭션 헬퍼 기본 timeout이 짧아서 디버거로 브레이크포인트 걸어두면 타임아웃으로 트랜잭션이 강제 종료됨, 옵션으로 timeout 값을 늘려야 디버깅 가능
-- `jest.clearAllMocks()`만 믿으면 이전 테스트의 `mockResolvedValue`가 다음 테스트까지 남아서 엉뚱한 데서 실패함
+- 테스트가 가끔 멈추면 `--runInBand`가 있는지부터 본다
+- 스키마를 바꾸면 테스트 DB에도 따로 반영해야 한다
+- 디버거로 멈춰 두면 트랜잭션이 시간 초과로 끝나 버린다. 헬퍼의 timeout을 늘려야 한다
