@@ -1,0 +1,105 @@
+---
+import type { TagNode } from "@lib/utils";
+
+type Props = {
+  nodes: TagNode[];
+  depth?: number;
+  // 태그 하나에서 보여 줄 글 수. 넘으면 "모두 보기" 링크가 붙는다
+  limit?: number;
+  // 처음에 펼쳐 둘 큰 분류 수. 바로 글이 나오는 분류는 길어서 접어 둔다
+  open?: number;
+};
+
+// 접힌 줄 옆에 보여 줄 이름. 아래 단계까지 모두 적는다
+const names = (node: TagNode): string[] =>
+  node.children.flatMap((child) => [child.name, ...names(child)]);
+
+const { nodes, depth = 0, limit = 5, open = 0 } = Astro.props;
+---
+
+<ul class={depth === 0 ? "divide-y divide-line border-y border-line" : undefined}>
+  {
+    nodes.map((node, i) => {
+      const hint = node.about ?? names(node).join(", ");
+      const shown = node.posts.slice(0, limit);
+      return (
+        <li>
+          <details open={depth === 0 && i < open && node.children.length > 0}>
+            <summary
+              class:list={[
+                "flex cursor-pointer list-none items-center gap-2.5 text-ink hover:text-accent [&::-webkit-details-marker]:hidden",
+                depth === 0 ? "py-4 font-semibold" : "py-2.5 font-medium",
+              ]}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                class="tree-arrow size-4 shrink-0 fill-none stroke-current stroke-2 text-muted"
+              >
+                <polyline points="9 5 16 12 9 19" />
+              </svg>
+              <span class="shrink-0">{node.name}</span>
+              {hint && (
+                <span
+                  class:list={[
+                    "tree-hint min-w-0 truncate text-sm font-normal text-muted",
+                    depth === 0 && "hidden sm:block",
+                  ]}
+                >
+                  {hint}
+                </span>
+              )}
+              <span class="ml-auto shrink-0 text-sm font-normal text-muted tabular-nums">
+                {node.total}
+              </span>
+            </summary>
+            <div class:list={["ml-2 border-l border-line pl-4", depth === 0 ? "mb-5" : "mb-3"]}>
+              {node.children.length > 0 && (
+                <Astro.self nodes={node.children} depth={depth + 1} limit={limit} />
+              )}
+              {shown.length > 0 && (
+                <ul>
+                  {shown.map((post) => (
+                    <li>
+                      <a
+                        href={`/blog/${post.id}`}
+                        class="block py-2 text-[0.9375rem] leading-relaxed hover:text-accent hover:underline hover:underline-offset-4"
+                      >
+                        {post.data.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {node.posts.length > shown.length && (
+                <a
+                  href={`/tags/${node.tag}`}
+                  class="inline-block py-2 text-sm font-medium text-accent hover:underline"
+                >
+                  {node.name} 글 {node.posts.length}개 모두 보기
+                </a>
+              )}
+            </div>
+          </details>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .tree-arrow {
+    transition: transform 0.2s ease;
+  }
+  details[open] > summary > .tree-arrow {
+    transform: rotate(90deg);
+  }
+  details[open] > summary > .tree-hint {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tree-arrow {
+      transition: none;
+    }
+  }
+</style>

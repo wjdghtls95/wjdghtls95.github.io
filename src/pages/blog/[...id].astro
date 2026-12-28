@@ -7,7 +7,6 @@ import { readingTime } from "@lib/utils";
 import BackToPrevious from "@components/BackToPrevious.astro";
 import PostNavigation from "@components/PostNavigation.astro";
 import TableOfContents from "@components/TableOfContents.astro";
-import Giscus from "@components/Giscus.astro";
 import { AUTHOR } from "@consts";
 
 export async function getStaticPaths() {
@@ -83,11 +82,11 @@ const jsonld = {
 
 <Layout title={post.data.title} description={post.data.description} type="article" jsonld={jsonld}>
   <Container>
-    <div class="animate">
-      <BackToPrevious href="/blog">Back to blog</BackToPrevious>
+    <div>
+      <BackToPrevious href="/blog">글 목록</BackToPrevious>
     </div>
     <div class="my-10 space-y-1">
-      <div class="animate flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5">
         <div class="font-base text-sm">
           <FormattedDate date={post.data.date} />
         </div>
@@ -98,35 +97,32 @@ const jsonld = {
           </div>
         )}        
       </div>
-      <h1 class="animate text-3xl font-semibold text-black dark:text-white">
+      <h1 class="text-2xl leading-snug font-bold text-ink text-balance sm:text-3xl sm:leading-snug">
         {post.data.title}
       </h1>
       {
         post.data.tags && post.data.tags?.length > 0 ? (
-          <div class="animate flex gap-2 pt-1">
+          <p class="flex flex-wrap gap-x-3 pt-2 text-sm">
             {post.data.tags.map((tag) => (
-              <a
-                href={`/tags/${tag}`}
-                class="rounded-sm border border-black/15 px-2 py-1 text-sm transition-colors duration-300 ease-in-out hover:bg-black/5 hover:text-black focus-visible:bg-black/5 focus-visible:text-black dark:border-white/20 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:bg-white/5 dark:focus-visible:text-white"
-              >
+              <a href={`/tags/${tag}`} class="text-accent hover:underline hover:underline-offset-4">
                 {tag}
               </a>
             ))}
-          </div>
+          </p>
         ) : null
       }
     </div>
     {updatedByPosts.length > 0 && (
-      <div class="animate mb-6 space-y-2">
+      <div class="mb-6 space-y-2">
         {updatedByPosts.map((u) => (
-          <div class="rounded-sm border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
+          <div class="border-l-2 border-accent py-1 pl-4 text-sm">
             <span class="font-medium">이 글은 이후 업데이트됐어요</span>
-            {u.change && <span> — {u.change}</span>}
+            {u.change && <span>. {u.change}</span>}
             {u.target && (
               <>
                 {" "}
                 <a href={`/blog/${u.target.id}/`} class="underline underline-offset-2 hover:no-underline">
-                  최신 글({u.target.data.title}) 보기 →
+                  최신 글({u.target.data.title}) 보기
                 </a>
               </>
             )}
@@ -135,16 +131,16 @@ const jsonld = {
       </div>
     )}
     {evolvedFromPosts.length > 0 && (
-      <div class="animate mb-6 space-y-2">
+      <div class="mb-6 space-y-2">
         {evolvedFromPosts.map((e) => (
-          <div class="rounded-sm border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm">
+          <div class="border-l-2 border-accent py-1 pl-4 text-sm">
             <span class="font-medium">이전 프로젝트({e.project})에서 이어지는 글이에요</span>
-            {e.change && <span> — {e.change}</span>}
+            {e.change && <span>. {e.change}</span>}
             {e.target && (
               <>
                 {" "}
                 <a href={`/blog/${e.target.id}/`} class="underline underline-offset-2 hover:no-underline">
-                  원본 글({e.target.data.title}) 보기 →
+                  원본 글({e.target.data.title}) 보기
                 </a>
               </>
             )}
@@ -153,13 +149,10 @@ const jsonld = {
       </div>
     )}
     {headings.length > 0 && <TableOfContents headings={headings} />}
-    <article class="animate">
+    <article>
       <Content />
       <div class="mt-24">
         <PostNavigation prevPost={prevPost} nextPost={nextPost} />
-      </div>
-      <div class="mt-24">
-        <Giscus />
       </div>
     </article>
   </Container>

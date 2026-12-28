@@ -6,25 +6,35 @@ import Search from "astro-pagefind/components/Search";
   <div
     transition:persist
     id="backdrop"
-    class="bg-[rgba(0, 0, 0, 0.5] invisible fixed left-0 top-0 z-50 flex h-screen w-full justify-center p-6 backdrop-blur-xs"
+    class="bg-black/40 invisible fixed left-0 top-0 z-50 flex h-screen w-full justify-center p-6 backdrop-blur-xs"
   >
     <div
       id="pagefind-container"
-      class="m-0 flex h-fit max-h-[80%] w-full max-w-(--breakpoint-sm) flex-col overflow-auto rounded-sm border border-black/15 bg-neutral-100 p-2 px-4 py-3 shadow-lg dark:border-white/20 dark:bg-neutral-900"
+      class="m-0 flex h-fit max-h-[80%] w-full max-w-(--breakpoint-sm) flex-col overflow-auto rounded-sm border border-line bg-surface p-2 px-4 py-3 shadow-lg"
     >
       <Search
         id="search"
         className="pagefind-ui"
         uiOptions={{
+          translations: {
+            placeholder: "검색어를 입력하세요",
+            clear_search: "지우기",
+            load_more: "결과 더 보기",
+            search_label: "블로그 검색",
+            zero_results: "'[SEARCH_TERM]'에 대한 결과가 없습니다",
+            many_results: "'[SEARCH_TERM]' 검색 결과 [COUNT]개",
+            one_result: "'[SEARCH_TERM]' 검색 결과 [COUNT]개",
+            searching: "'[SEARCH_TERM]' 검색 중...",
+          },
           showImages: false,
           excerptLength: 15,
           resetStyles: false,
         }}
       />
       <div class="mr-2 pb-1 pt-4 text-right text-xs dark:prose-invert">
-        Press <span class="prose text-xs dark:prose-invert"
+        <span class="prose text-xs dark:prose-invert"
           ><kbd class="">Esc</kbd></span
-        > or click anywhere to close
+        > 키를 누르거나 바깥을 클릭하면 닫힙니다
       </div>
     </div>
   </div>
@@ -98,19 +108,12 @@ import Search from "astro-pagefind/components/Search";
     --pagefind-ui-scale: 0.75;
     --pagefind-ui-border-width: 1px;
     --pagefind-ui-border-radius: 3px;
-    --pagefind-ui-font: "Geist", sans-serif;
-    --pagefind-ui-primary: #3d3d3d;
-    --pagefind-ui-text: #3d3d3d;
-    --pagefind-ui-background: #ffffff;
-    --pagefind-ui-border: #d0d0d0;
-    --pagefind-ui-tag: #f5f5f5;
-  }
-
-  .dark {
-    --pagefind-ui-primary: #d4d4d4;
-    --pagefind-ui-text: #d4d4d4;
-    --pagefind-ui-background: #171717;
-    --pagefind-ui-border: #404040;
+    --pagefind-ui-font: inherit;
+    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-text: var(--body);
+    --pagefind-ui-background: var(--surface);
+    --pagefind-ui-border: var(--line);
+    --pagefind-ui-tag: var(--surface);
   }
 
   #search input {

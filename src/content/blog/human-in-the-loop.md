@@ -1,6 +1,6 @@
 ---
-title: "사람 승인 게이트 (Human-in-the-loop)"
-description: "되돌리기 어려운 결정만 사람에게 남기는 승인 게이트의 설계 요소와 커밋에 묶인 승인, 무응답 처리"
+title: "승인 버튼을 아무도 안 누르면 그대로 멈춰 둔다"
+description: "자동화 중간에 사람이 결정하는 자리(Human-in-the-loop)를 어디에 둘지, 승인을 왜 커밋에 묶어야 하는지 적었다"
 date: "2026-12-28"
 tags: ["아키텍처"]
 qa_done: true

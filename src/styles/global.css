@@ -4,11 +4,43 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* 색 토큰: 라이트/다크 값은 여기서만 바꾼다 */
+:root {
+  --paper: #ffffff;
+  --surface: #f7f7f6;
+  --ink: #1a1a1a;
+  --body: #383838;
+  --muted: #6e6e6c;
+  --line: #e4e4e1;
+  --accent: #0b7268;
+}
+
+.dark {
+  --paper: #171716;
+  --surface: #1f1f1e;
+  --ink: #ededeb;
+  --body: #c4c4c0;
+  --muted: #94948f;
+  --line: #33332f;
+  --accent: #5cc9bb;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+}
+
 @theme {
-  --font-sans: Geist Sans, ui-sans-serif, system-ui, sans-serif,
-    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-mono: Geist Mono, ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system,
+    BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic',
+    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, 'Pretendard Variable', monospace;
 }
 
 /*
@@ -48,18 +80,18 @@
   body {
     @apply font-sans antialiased;
     @apply flex flex-col;
-    @apply bg-neutral-100 dark:bg-neutral-900;
-    @apply text-black/75 dark:text-white/75;
+    @apply bg-paper text-body;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
   header {
-    @apply fixed left-0 right-0 top-0 z-50 py-6;
-    @apply bg-neutral-100/75 dark:bg-neutral-900/75;
-    @apply saturate-200 backdrop-blur-xs;
+    @apply fixed left-0 right-0 top-0 z-50 py-4;
+    @apply border-b border-line bg-paper;
   }
 
   main {
-    @apply flex-1 py-32;
+    @apply flex-1 pt-28 pb-24;
   }
 
   footer {
@@ -68,30 +100,23 @@
 
   article {
     @apply prose prose-neutral max-w-full dark:prose-invert prose-img:mx-auto prose-img:my-auto;
-    @apply prose-headings:font-semibold;
-    @apply prose-headings:text-black dark:prose-headings:text-white;
+    @apply prose-headings:font-semibold prose-pre:rounded-sm;
+    @apply prose-code:before:content-none prose-code:after:content-none;
+    @apply prose-headings:text-ink;
+    --tw-prose-body: var(--body);
+    --tw-prose-invert-body: var(--body);
   }
 }
 
 @layer utilities {
   article a {
     @apply font-sans text-current underline underline-offset-[3px];
-    @apply decoration-black/30 dark:decoration-white/30;
+    @apply decoration-accent/50;
     @apply transition-colors duration-300 ease-in-out;
   }
   article a:hover {
-    @apply text-black dark:text-white;
-    @apply decoration-black/50 dark:decoration-white/50;
+    @apply text-accent decoration-accent;
   }
-}
-
-.animate {
-  @apply -translate-y-3 opacity-0;
-  @apply transition-all duration-300 ease-out;
-}
-
-.animate.show {
-  @apply translate-y-0 opacity-100;
 }
 
 html #back-to-top {
@@ -104,12 +129,12 @@ html.scrolled #back-to-top {
 
 /* shiki config */
 pre {
-  @apply border border-black/15 py-5 dark:border-white/20;
+  @apply border border-line pt-9 pb-5;
 }
 
 :root {
   --astro-code-foreground: #09090b;
-  --astro-code-background: #fafafa;
+  --astro-code-background: var(--surface);
   --astro-code-token-comment: #a19595;
   --astro-code-token-keyword: #f47067;
   --astro-code-token-string: #00a99a;
@@ -123,7 +148,7 @@ pre {
 
 .dark {
   --astro-code-foreground: #fafafa;
-  --astro-code-background: #09090b;
+  --astro-code-background: var(--surface);
   --astro-code-token-comment: #a19595;
   --astro-code-token-keyword: #f47067;
   --astro-code-token-string: #00a99a;
@@ -135,15 +160,21 @@ pre {
   --astro-code-token-link: #8d85ff;
 }
 
-/* copy code button on codeblocks */
+/* 문장 속 코드 */
+article :not(pre) > code {
+  @apply rounded-sm bg-surface px-1 py-0.5 font-medium;
+}
+
+/* 코드 복사 버튼 */
 .copy-code {
-  @apply absolute right-3 top-3 grid size-9 place-content-center rounded-sm border border-black/15 bg-neutral-100 text-center duration-300 ease-in-out dark:border-white/20 dark:bg-neutral-900;
+  @apply absolute right-2 top-2 cursor-pointer bg-surface px-2 py-1 font-sans text-xs text-muted;
 }
 
 .copy-code:hover {
-  @apply bg-[#E9E9E9] transition-colors dark:bg-[#232323];
+  @apply text-accent;
 }
 
-.copy-code:active {
-  @apply scale-90 transition-transform;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

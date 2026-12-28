@@ -1,19 +1,19 @@
 ---
-title: "WarnService 패턴 — 실패해도 흐름이 계속되어야 하는 작업 처리법"
-description: "실패해도 계속 진행돼야 하는 에러를 WarnService의 guard, guardAll로 처리한 이유와 구조"
+title: "실패해도 넘어가야 하는 작업은 어떻게 처리할까"
+description: "모든 에러를 throw하면 안 되는 때가 있다. JARVIS에서 WarnService를 따로 만든 이유"
 date: "2026-09-17"
-tags: ["NestJS"]
+tags: ["NestJS", "아키텍처"]
 qa_done: true
 rewritten: true
 ---
 
 NestJS에서 치명적 예외는 `AllExceptionFilter`가 잡아준다
 
-`throw new DomainException()`만 던지면 서비스 코드에 try/catch 없이도 로그와 응답 처리가 끝난다
+`throw new DomainException()`만 하면 서비스 코드에 try/catch가 없어도 로그와 응답이 처리된다
 
-근데 모든 에러가 이렇게 깨끗하게 안 끝난다
+근데 이렇게 끝내면 안 되는 에러도 있다
 
-실패해도 흐름은 계속 진행돼야 하는 warn 레벨 에러들이 있다
+실패해도 경고만 남기고 다음 줄로 넘어가야 하는 경우다
 
 ## 왜 필요한가
 
@@ -28,9 +28,9 @@ NestJS에서 치명적 예외는 `AllExceptionFilter`가 잡아준다
 
 WarnService는 세 가지 메서드로 나뉜다
 
-- `warn()` — 로그만 남긴다
-- `guard()` — 단일 비동기 작업을 try/catch로 감싸고, 실패하면 undefined를 반환한다
-- `guardAll()` — 여러 비동기 작업을 `Promise.allSettled`로 돌리고, 실패한 것만 모아 한 번에 warn 로그를 남긴다
+- `warn()`: 로그만 남긴다
+- `guard()`: 단일 비동기 작업을 try/catch로 감싸고, 실패하면 undefined를 반환한다
+- `guardAll()`: 여러 비동기 작업을 `Promise.allSettled`로 돌리고, 실패한 것만 모아 한 번에 warn 로그를 남긴다
 
 ```typescript
 @Injectable()
@@ -54,9 +54,9 @@ export class WarnService {
 }
 ```
 
-`guard()`는 try/catch를 인프라 코드 안에 숨긴다
+try/catch는 `guard()` 안에만 있다
 
-caller는 실패 여부를 신경 안 쓰고 undefined를 받은 다음 줄로 그냥 넘어간다
+부르는 쪽은 실패해도 undefined를 받고 다음 줄로 넘어가면 된다
 
 `guardAll()`은 개별 실패마다 로그를 남기지 않는다
 
@@ -78,7 +78,7 @@ caller는 실패 여부를 신경 안 쓰고 undefined를 받은 다음 줄로 �
 
 WarnService를 붙인 뒤 `alert.service.ts`에서 `.catch()` 3개, `.then()` 1개, `this.logger` 선언, `cancelPendingAlert` wrapper가 전부 사라졌다
 
-## 삽질한 것 / 함정
+## 삽질한 것
 
 - `Queue.remove()`가 active job에서 throw할 거라고 예상했는데, 실제로는 `0`을 반환했다
   - `Job.remove()`와 헷갈리기 쉬운 부분

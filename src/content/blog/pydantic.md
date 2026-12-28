@@ -1,6 +1,6 @@
 ---
-title: "Pydantic — Python에서 타입 검증을 제대로 하는 법"
-description: "BaseModel, Field, field_validator, pydantic-settings로 요청 검증부터 환경변수 파싱까지 한 흐름으로 정리"
+title: "Python에서 들어오는 값 검증하기, Pydantic"
+description: "TypedDict는 힌트만 줄 뿐 값을 확인하지 않는다. 요청 검증부터 환경변수까지 Pydantic으로 해 봤다"
 date: "2026-11-13"
 tags: ["Python"]
 qa_done: true
@@ -10,9 +10,9 @@ rewritten: true
 Python은 동적 타입 언어라서 dict를 그대로 쓰면 `KeyError`나 타입 오류가 런타임에야 터진다
 `TypedDict`는 타입 힌트만 줄 뿐 실제 값을 검증해주지는 않는다
 
-Pydantic은 이 빈틈을 메운다
+그래서 Pydantic을 쓴다
 스키마를 선언하면 런타임에 검증하고, 직렬화까지 자동으로 해준다
-FastAPI와 붙으면 요청과 응답 타입 검증이 그대로 따라온다
+FastAPI에서는 스키마만 적어두면 요청과 응답을 알아서 검증한다
 
 ## 요청이 검증되는 흐름
 
@@ -153,11 +153,11 @@ body: JSON.stringify({
 })
 ```
 
-변환 로직이 NestJS에 모이니 FastAPI 스키마는 snake_case 하나로 깔끔하게 유지된다
+변환 로직이 NestJS에 모이니 FastAPI 스키마는 snake_case만 쓰면 된다
 
-## 함정
+## 조심할 것
 
-- `@field_validator`는 반드시 `return v`를 해야 한다 안 하면 필드가 `None`이 된다
+- `@field_validator`는 반드시 `return v`를 해야 한다, 안 하면 필드가 `None`이 된다
 - Pydantic v2에서 `dict()`는 deprecated라서 `model_dump()`를 쓴다
 - `lru_cache`와 `pydantic-settings`를 같이 쓰면 테스트에서 설정을 바꿀 때 `get_settings.cache_clear()`가 필요하다
 - `str | None`이라고만 쓰고 `= None`을 빼면 required 필드로 처리된다

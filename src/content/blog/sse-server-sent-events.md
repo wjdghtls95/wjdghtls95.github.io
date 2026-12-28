@@ -1,21 +1,21 @@
 ---
-title: "NestJS SSE — 서버에서 클라이언트로 실시간 스트림 보내기"
-description: "AI 응답을 실시간으로 흘려보내야 할 때 NestJS 공식 SSE 대신 AsyncGenerator를 고른 이유"
+title: "NestJS SSE를 공식 방식대로 안 쓴 이유"
+description: "AI 답변을 만들어지는 대로 흘려보내려고 @Sse() 대신 AsyncGenerator를 골랐다"
 date: "2026-08-27"
-tags: ["NestJS"]
+tags: ["NestJS", "TypeScript"]
 qa_done: true
 rewritten: true
 phase: "chat"
 project: "jarvis"
 ---
 
-AI 응답은 완성까지 수 초에서 수십 초가 걸린다
+AI가 답을 다 쓰려면 몇 초에서 몇십 초가 걸린다
 
-전체 응답이 끝날 때까지 기다리게 하면 그동안 화면은 그대로다
+다 끝난 뒤에 보여주면 그동안 화면은 그대로다
 
-이걸 풀려고 쓰는 게 SSE (Server-Sent Events)
+그래서 나오는 대로 바로 보여주려고 SSE(Server-Sent Events)를 쓴다
 
-서버에서 클라이언트로 한 방향으로 흐르는 실시간 스트림 프로토콜이고, WebSocket과 달리 일반 HTTP 위에서 그대로 동작한다
+서버가 클라이언트로 계속 보내기만 하는 방식이고, WebSocket과 달리 일반 HTTP로 된다
 
 ## 왜 공식 방식을 안 썼나
 
@@ -29,7 +29,7 @@ sse(): Observable<MessageEvent> {
 }
 ```
 
-이 방식은 RxJS 의존성이 생기고, 스트림 중단이나 에러 처리를 세밀하게 제어하기 어려워진다
+이 방식은 스트림을 RxJS Observable로 감싸야 하고, 중단이나 에러 처리도 RxJS 방식으로 해야 한다
 
 JARVIS AI에서는 `@Res()` + `for await...of` AsyncGenerator로 HTTP keep-alive 연결을 직접 관리하는 쪽을 택했다
 
@@ -63,7 +63,7 @@ async handleSendMessage(
 }
 ```
 
-차이는 타이밍에 있다
+헤더를 언제 보내느냐가 다르다
 
 공식 방식은 NestJS가 헤더를 자동으로 설정해서 직접 에러 처리가 안 된다
 
@@ -149,5 +149,5 @@ SSE 이벤트는 `data: ...\n\n` 형식으로, 페이로드 뒤에 이중 개행
 - `res.flushHeaders()` 전에 예외를 던져야 에러 응답이 가능하다, 헤더가 커밋된 후에는 상태 코드를 바꿀 수 없다
 - `@Res()`를 쓰면 `passthrough` 기본값이 `false`라 NestJS interceptor가 응답을 가로채지 않는다, `@Res({ passthrough: true })`로 바꾸면 이 흐름과 충돌
 - `TextDecoder`에 `stream: true` 옵션이 빠지면 한글 같은 멀티바이트 문자가 청크 경계에서 깨진다
-- `frames.pop()`으로 버퍼를 관리하지 않으면 같은 이벤트가 두 번 yield된다
+- `frames.pop()`으로 덜 온 조각을 남겨 두지 않으면 청크 경계에서 이벤트가 잘린 채로 나간다
 - 추론 서버가 이미 `[DONE]`을 보내도, NestJS가 별도로 `[DONE]`을 한 번 더 써야 클라이언트가 스트림 종료를 인식한다

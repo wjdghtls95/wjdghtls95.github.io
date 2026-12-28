@@ -1,6 +1,6 @@
 ---
-title: "union, intersection 타입 — 조합의 미학"
-description: "유니온과 인터섹션의 차이부터 Discriminated Union, 타입 가드, Exhaustive Check까지 실전 예제로 정리"
+title: "유니온과 인터섹션, |와 & 제대로 쓰기"
+description: "이거 아니면 저거, 이것도 저것도. 타입 가드와 빠진 경우를 잡는 방법까지"
 date: "2026-07-31"
 tags: ["TypeScript"]
 study: "학습/TypeScript/union-intersection.md"
@@ -8,11 +8,13 @@ rewritten: true
 qa_done: true
 ---
 
-TypeScript에서 타입을 조합하는 방법은 두 가지다. `|`로 "이거 또는 저거"를 표현하거나, `&`로 "이것과 저것 모두"를 표현한다.
+TypeScript에서 타입을 합칠 때는 `|`나 `&`를 쓴다
 
-## Union (`|`) — "또는"
+`|`는 이거 아니면 저거, `&`는 이것도 저것도
 
-하나의 값이 여러 타입 중 하나일 수 있을 때 쓴다.
+## Union (`|`)은 언제 쓰나
+
+값이 문자열일 수도 있고 숫자일 수도 있을 때처럼, 여러 타입 중 하나가 들어올 때 쓴다
 
 ```ts
 type StringOrNumber = string | number;
@@ -20,11 +22,13 @@ type Status = 'active' | 'inactive' | 'archived';
 type NullableUser = User | null;
 ```
 
-유니온 타입에서는 모든 멤버에 공통으로 있는 속성만 타입 가드 없이 접근할 수 있다. 특정 타입에만 있는 속성에 접근하려면 타입 가드가 필요하다.
+유니온으로 받은 값은 모든 타입에 다 있는 속성만 바로 꺼낼 수 있다
 
-## Intersection (`&`) — "그리고"
+한쪽에만 있는 속성을 쓰려면 지금 어느 타입인지 먼저 확인해야 한다. 이걸 타입 가드라고 하고 뒤에서 다룬다
 
-두 타입의 속성을 모두 가져야 할 때 쓴다.
+## Intersection (`&`)은 언제 쓰나
+
+이미 있는 타입에 필드를 더 얹고 싶을 때 쓰기 좋다
 
 ```ts
 type AdminUser = User & { permissions: string[] };
@@ -32,11 +36,9 @@ type WithTimestamp = { createdAt: Date; updatedAt: Date };
 type AuditableUser = User & WithTimestamp;
 ```
 
-`AdminUser`는 `User`의 모든 필드 + `permissions` 배열을 전부 가져야 한다.
+`AdminUser`가 되려면 `User`에 있는 필드도 다 있어야 하고 `permissions`도 있어야 한다
 
-## Union vs Intersection
-
-헷갈리기 쉬운 부분이다.
+## 둘이 헷갈릴 때
 
 ```ts
 interface A { x: number }
@@ -52,11 +54,13 @@ type InterAB = A & B;
 const obj: InterAB = { x: 1, y: 'hello' }; // ✅
 ```
 
-유니온은 "하나 이상", 인터섹션은 "전부"다.
+유니온은 하나만 맞아도 되고, 인터섹션은 다 맞아야 한다
 
-## Discriminated Union
+## Discriminated Union은 뭔가
 
-유니온 멤버가 많아질수록 각 케이스를 어떻게 구분할지가 문제가 된다. 공통 리터럴 필드(`type`, `kind` 등)를 두면 TypeScript가 switch 블록 안에서 타입을 자동으로 좁혀준다.
+유니온에 타입이 여러 개 들어가면 지금 값이 그중 뭔지 알아내야 한다
+
+타입마다 `type`이나 `kind` 같은 이름표를 하나씩 달아 두면 된다. switch로 이름표를 보면 TypeScript가 그 안에서 타입을 알아서 좁혀준다
 
 ```ts
 type Shape =
@@ -73,7 +77,7 @@ function area(shape: Shape): number {
 }
 ```
 
-JARVIS AI 프로젝트에서도 같은 패턴이 나온다. 예외 처리 필터에서 `instanceof`로 에러 종류를 분기한다:
+JARVIS의 예외 필터도 비슷하게 생겼다. 여기서는 이름표 대신 `instanceof`로 에러 종류를 나눈다
 
 ```ts
 // apps/server/libs/common/filters/all-exception.filter.ts
@@ -84,11 +88,11 @@ if (exception instanceof HttpException) { ... }
 // unknown error fallback
 ```
 
-각 예외 클래스가 리터럴 필드 대신 클래스 계층이 "태그" 역할을 하는 셈이다.
+`type` 필드는 없지만 클래스 자체가 이름표 노릇을 한다
 
-## 타입 가드
+## 타입 가드는 어떻게 쓰나
 
-유니온 타입을 특정 타입으로 좁히는 방법이다.
+방법이 네 가지 있다. 앞의 세 개는 JavaScript에 원래 있던 문법이다
 
 ### typeof
 
@@ -124,7 +128,9 @@ function process(data: User | AdminUser) {
 
 ### 사용자 정의 타입 가드 (`is`)
 
-반복되는 타입 체크 로직을 함수로 분리할 때 쓴다. 반환 타입을 `boolean` 대신 `e is DomainException`으로 선언하면, 이 함수가 true를 반환할 때 TypeScript가 타입을 좁혀준다.
+같은 확인을 여기저기서 하고 있다면 함수로 빼면 된다
+
+그런데 반환 타입을 `boolean`으로 두면 함수 밖에서는 타입이 안 좁혀진다. `e is DomainException`이라고 써야 한다
 
 ```ts
 // ❌ boolean 반환 — 타입 좁히기 안 됨
@@ -142,11 +148,11 @@ if (isDomainException(e)) {
 }
 ```
 
-## Exhaustive Check
+## 빠뜨린 케이스는 어떻게 잡나
 
-`never`를 활용하면 유니온에 새 케이스를 추가했는데 처리하지 않으면 컴파일 에러로 잡아준다.
+유니온에 값을 하나 추가하고 switch 고치는 걸 깜빡하기 쉽다. `never`를 쓰면 이걸 컴파일할 때 잡을 수 있다 (Exhaustive Check)
 
-`never`는 "이 상황은 절대 발생하면 안 된다"는 타입이다. switch에서 유니온의 모든 케이스를 처리하면 `default`에 도달했을 때 남은 타입이 없어서 `action`이 자동으로 `never`가 된다.
+`never`에는 어떤 값도 넣을 수 없다. switch에서 케이스를 다 처리했으면 `default`까지 올 값이 없으니 `action`은 `never`가 된다
 
 ```ts
 type Action = 'create' | 'update' | 'delete';
@@ -163,7 +169,7 @@ function handle(action: Action): string {
 }
 ```
 
-`Action`에 `'archive'`를 추가하면 default 블록에서 `action`의 타입이 `'archive'`가 된다. `never`에는 아무 값도 할당할 수 없기 때문에 컴파일 에러가 난다 — switch를 업데이트하라는 신호다.
+여기서 `Action`에 `'archive'`만 추가하고 switch는 그대로 두면 `default`에 `'archive'`가 남는다. `never`에 넣을 수 없으니 바로 에러가 난다
 
 ```ts
 type Action = 'create' | 'update' | 'delete' | 'archive';
@@ -173,27 +179,27 @@ type Action = 'create' | 'update' | 'delete' | 'archive';
 // ❌ Type 'archive' is not assignable to type 'never'
 ```
 
-유니온에 케이스가 추가될 가능성이 높은 곳 — Alert 상태, 에러 코드 분기, 역할 권한 처리 — 에 쓰면 런타임 버그를 컴파일 타임에 미리 잡을 수 있다.
+알림 상태, 에러 코드, 역할별 권한처럼 나중에 값이 늘어날 것 같은 곳에 넣어 두면 좋다
 
 ## 주의할 점
 
-**프리미티브 교차 타입은 `never`가 된다**
+**`string & number`는 `never`가 된다**
 
 ```ts
 // ❌
 type Impossible = string & number; // never
 ```
 
-`string`이면서 동시에 `number`인 값은 없다.
+문자열이면서 숫자인 값은 없으니까
 
-**같은 키가 다른 타입이면 마찬가지다**
+**같은 키인데 타입이 다를 때도 그렇다**
 
 ```ts
 // ❌
 type Result = { x: string } & { x: number }; // { x: never }
 ```
 
-**과도한 유니온은 리팩토링 대상**
+**유니온이 너무 길어지면 이름표를 달 때다**
 
 ```ts
 // ❌
@@ -201,7 +207,7 @@ type HugeUnion = TypeA | TypeB | TypeC | TypeD | TypeE | TypeF | TypeG;
 // → Discriminated Union 패턴으로 정리
 ```
 
-**`strictNullChecks` 주의**
+**`strictNullChecks`는 켜 둬야 한다**
 
-`null | undefined`는 `strictNullChecks`가 켜져 있어야 유니온으로 취급된다. 꺼져 있으면 모든 타입에 `null`과 `undefined`가 할당 가능해진다.
+꺼져 있으면 아무 타입에나 `null`과 `undefined`를 넣을 수 있다. `User | null`이라고 써도 확인해 주지 않는다
 

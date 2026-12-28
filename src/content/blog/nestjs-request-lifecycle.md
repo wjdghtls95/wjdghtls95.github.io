@@ -1,19 +1,19 @@
 ---
-title: "NestJS 요청 생명주기 — 내 요청이 어디서 무슨 일을 겪는가"
-description: "Middleware, Guard, Pipe, Exception Filter를 거치는 순서와 각 레이어 역할을 JARVIS 코드로 정리"
+title: "NestJS에 들어온 요청은 어디를 거쳐 갈까"
+description: "Middleware, Guard, Pipe, Exception Filter가 도는 순서와 각자 맡는 일"
 date: "2026-09-10"
 tags: ["NestJS"]
 qa_done: true
 rewritten: true
 ---
 
-NestJS 공식 문서는 요청 흐름을 이렇게 설명한다
+NestJS에서 요청은 이 순서로 지나간다
 
 Middleware → Guards → Interceptors (before) → Pipes → Controller → Interceptors (after) → Exception Filters
 
-순서는 맞는데 각 레이어가 실제로 뭘 해야 하는지는 안 나온다
+순서만 외워서는 어디에 뭘 넣어야 할지 잘 모르겠다
 
-Guard가 Controller보다 먼저 실행된다는 걸 모르면 인증 로직을 엉뚱한 위치에 넣는 실수를 하고, Exception Filter가 언제 개입하는지 모르면 에러가 어디서 잡히는지 추적이 안 된다
+인증은 어디서 막아야 하는지, 에러가 나면 누가 잡는지를 JARVIS 코드로 하나씩 봤다
 
 ## 어떻게 동작하나
 

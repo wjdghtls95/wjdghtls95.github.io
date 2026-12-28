@@ -1,17 +1,17 @@
 ---
-title: "Prisma — ORM인데 왜 이렇게 개발자 경험이 좋은가"
-description: "schema.prisma 하나로 타입 안전 쿼리와 마이그레이션을 같이 가져가는 구조와 실전 주의점"
+title: "Prisma를 쓰면 SQL 오타가 컴파일에서 걸린다"
+description: "schema.prisma 하나로 타입과 마이그레이션을 같이 관리한다. 쓰면서 막힌 부분도 적었다"
 date: "2026-09-15"
-tags: ["NestJS"]
+tags: ["Prisma", "TypeScript"]
 qa_done: true
 rewritten: true
 ---
 
-순수 SQL은 컬럼명 오타를 런타임에서야 발견한다
+SQL을 직접 쓰면 컬럼명을 잘못 적어도 실행해봐야 안다
 
-Prisma는 `schema.prisma`에서 TypeScript 타입을 자동 생성해서 컴파일 타임에 걸러낸다
+Prisma는 `schema.prisma`에서 TypeScript 타입을 자동 생성해서 컴파일할 때 걸러준다
 
-마이그레이션 관리, 타입 안전 쿼리, 관계 조회를 스키마 파일 하나로 묶는 게 Prisma가 하는 일이다
+마이그레이션도 관계 조회도 이 스키마 파일 하나에서 시작한다
 
 ## 어떻게 동작하나
 
@@ -58,12 +58,12 @@ model RefreshToken {
 
 Prisma는 외래키에 인덱스를 자동으로 안 만들어준다, 안 넣으면 `findFirst` 같은 쿼리가 풀 스캔을 탄다
 
-### migrate dev vs db push
+### migrate dev와 db push는 뭐가 다른가
 
-- `migrate dev` — 마이그레이션 파일 생성 + 적용, 변경 이력이 남는다
-- `db push` — 이력 없이 스키마를 즉시 반영, 개발 초기 빠른 이터레이션용
+- `migrate dev`: 마이그레이션 파일 생성 + 적용, 변경 이력이 남는다
+- `db push`: 이력 없이 스키마를 바로 반영, 자주 바뀌는 개발 초기에 사용
 
-이력 추적과 롤백이 필요해서 `migrate dev`를 골랐다
+스키마를 언제 뭘 바꿨는지 남겨야 해서 `migrate dev`를 골랐다. 자동으로 되돌려 주는 기능은 없어서, 되돌리려면 반대로 바꾸는 마이그레이션을 새로 만든다
 
 컨테이너 시작 시점엔 `migrate deploy`로 미적용 마이그레이션만 적용한다
 
@@ -71,25 +71,25 @@ Prisma는 외래키에 인덱스를 자동으로 안 만들어준다, 안 넣으
 CMD ["sh", "-c", "prisma migrate deploy && node dist/main"]
 ```
 
-### findUnique vs findFirst
+### findUnique와 findFirst는 언제 쓰나
 
-`findUnique`는 `@id`나 `@unique` 필드만 조건으로 받는다
+`findUnique`는 조건에 `@id`나 `@unique` 필드가 하나는 있어야 한다
 
-`@unique`가 아닌 필드로 조회하려면 `findFirst`를 써야 한다
+유니크 필드 없이 조회하려면 `findFirst`를 써야 한다
 
 ```typescript
-// @unique 필드 — findUnique
-await db.refreshToken.delete({ where: { token } });
+// token이 @unique — findUnique
+await db.refreshToken.findUnique({ where: { token } });
 
-// @unique 아닌 필드 — findFirst
-await db.memory.findFirst({ where: { id, userId } });
+// 유니크 필드가 없음 — findFirst
+await db.memory.findFirst({ where: { userId, category: 'FACT' } });
 ```
 
 `findFirst`는 인덱스가 없으면 풀 스캔으로 이어진다
 
-`@@index([userId])`를 빼먹으면 여기서 성능이 새는 지점이 된다
+`@@index([userId])`를 빼먹으면 여기서 느려진다
 
-### N+1과 include
+### N+1은 include로 줄인다
 
 목록 조회 후 각 항목마다 연관 데이터를 따로 조회하면 N+1이 생긴다
 
@@ -110,13 +110,13 @@ const conversations = await prisma.conversation.findMany({
 
 ## 실제로 뭘 쓸 것인가
 
-JARVIS에서는 `RefreshToken` 삭제처럼 유니크 필드 조회는 `findUnique`, 메모리 조회처럼 유니크가 아닌 조건은 `findFirst`로 나눠 썼다
+토큰처럼 유니크 필드로 찾을 때는 `findUnique`, 그 밖의 조건은 `findFirst`를 쓴다
 
 외래키 컬럼에는 예외 없이 `@@index`를 붙였다
 
 Prisma가 자동으로 챙겨주지 않는 부분이라 빠뜨리면 나중에 쿼리 성능에서 티가 난다
 
-메모리 추출처럼 여러 건을 한 번에 저장하는 로직은 `include`로 N+1을 피하고, 관계 조회가 필요한 곳마다 이 패턴을 반복 적용했다
+목록과 연관 데이터를 같이 읽어야 하면 반복문 대신 `include`를 쓴다
 
 ## 삽질한 것
 

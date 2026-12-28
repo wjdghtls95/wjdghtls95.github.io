@@ -1,19 +1,19 @@
 ---
-title: "NestJS 트랜잭션 — @Transactional()은 어떻게 동작하나"
-description: "CLS 기반 @Transactional() 데코레이터가 트랜잭션을 전파하는 원리와 경계 설계 주의점"
+title: "@Transactional()을 붙이면 무슨 일이 생길까"
+description: "delete는 됐는데 create가 실패하면 데이터가 반쪽만 남는다. 데코레이터 하나로 묶이는 원리"
 date: "2026-09-13"
-tags: ["NestJS"]
+tags: ["NestJS", "Prisma", "PostgreSQL"]
 qa_done: true
 rewritten: true
 ---
 
-delete 성공 후 create가 실패하면 데이터가 반쪽만 남는다
+delete는 됐는데 create가 실패하면 데이터가 반쪽만 남는다
 
-트랜잭션 없이는 이 원자성을 보장할 방법이 없다
+둘 다 되거나 둘 다 안 되게 하려면 트랜잭션으로 묶어야 한다
 
-`@nestjs-cls/transactional`의 `@Transactional()`은 이 문제를 데코레이터 하나로 풀어준다
+`@nestjs-cls/transactional`의 `@Transactional()`을 쓰면 데코레이터 하나로 묶을 수 있다
 
-공식 문서는 "CLS 컨텍스트로 Prisma 트랜잭션을 전파한다"고만 설명하는데, CLS가 뭔지도 BullMQ 같은 비 HTTP 컨텍스트에서 동작하는지도 나오지 않는다
+CLS가 뭔지, HTTP 요청이 아닌 BullMQ에서도 되는지까지 같이 적었다
 
 ## 어떻게 동작하나
 
@@ -43,7 +43,7 @@ BullMQ worker는 HTTP 요청이 아니라서 CLS 미들웨어가 실행되지 �
 
 그런데도 동작하는 이유는 `@Transactional()` 내부가 `cls.run({ ifNested: 'inherit' })`을 직접 호출해서 컨텍스트를 스스로 만들기 때문
 
-HTTP 미들웨어에 의존하지 않고 데코레이터 자체가 컨텍스트 생성 책임을 진다
+HTTP 미들웨어가 없어도 데코레이터가 알아서 만든다
 
 ## JARVIS에서 실제로 어떻게 썼나
 
@@ -92,13 +92,15 @@ async process(job: Job<MemoryExtractJobData>): Promise<void> {
 }
 ```
 
+이 코드는 AI 호출까지 트랜잭션 안에 있어서 답을 기다리는 동안 DB 연결을 잡고 있다. DB 작업만 묶는 방법은 [CLS 글](/blog/cls)에 적었다
+
 ## 삽질한 것
 
-**같은 클래스 안에서 `this.method()`로 `@Transactional()` 메서드를 직접 호출하면 AOP가 안 먹는다**
+**`this.method()`로 불러도 트랜잭션이 걸린다**
 
-NestJS의 AOP는 DI 컨테이너가 만들어준 프록시를 거쳐야 동작하는데, `this.method()` 직접 호출은 그 프록시를 우회한다
+Spring의 `@Transactional`은 프록시를 거쳐야 해서 같은 클래스 안에서 부르면 안 걸린다. 여기도 그럴 줄 알았는데 아니었다
 
-트랜잭션이 필요한 함수는 항상 외부(다른 클래스나 다른 public 메서드)에서 호출되도록 구조를 잡아야 한다
+이 데코레이터는 클래스를 정의할 때 메서드 자체를 감싼 함수로 바꿔 놓는다. 그래서 위의 `this.rotate()`처럼 `private` 메서드를 안에서 불러도 된다
 
 **PostgreSQL은 트랜잭션 안에서 에러 한 번 나면 그 뒤 쿼리를 전부 거부한다**
 

@@ -2,8 +2,16 @@
 title: "JARVIS AI"
 description: "장기 기억을 가진 개인 AI 어시스턴트. 캘린더·루틴·대화를 기억해 묻기 전에 먼저 알려준다."
 date: "2026-06-01"
-status: "in-progress"
+status: "paused"
 stack: ["NestJS", "Next.js", "Claude API", "Qdrant", "BullMQ", "PostgreSQL", "Redis", "FastAPI"]
+results:
+  - value: "7.5% 대 0%"
+    label: "로컬 모델 두 개를 질문 200개로 비교했을 때, 답변에 중국어가 섞인 비율 (2026년 11월)"
+flow:
+  - "대화하다가 오래 기억할 만한 내용이 나오면 알아서 저장한다"
+  - "질문이 오면 관련 있는 기억을 Qdrant에서 찾는다. 내가 고정해 둔 기억은 항상 같이 넣는다"
+  - "Claude가 그 기억을 보고 답한다. 답은 만들어지는 대로 화면에 뜬다"
+  - "30일 넘게 안 쓴 기억은 검색에서 뺀다"
 phases:
   - id: "setup"
     name: "설계 + 환경 구성"
@@ -36,7 +44,7 @@ phases:
     status: "done"
     date: "2026.07"
   - id: "ui"
-    name: "UI — JarvisOrb"
+    name: "JarvisOrb 화면"
     detail: "감정 애니메이션 + 채팅 레이아웃"
     status: "done"
     date: "2026.07"

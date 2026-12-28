@@ -1,22 +1,33 @@
 ---
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
-import { SITE, HOME, SOCIALS, AUTHOR } from "@consts";
+import { SITE, HOME, HIGHLIGHTS, SOCIALS, AUTHOR } from "@consts";
 import ArrowCard from "@components/ArrowCard.astro";
+import ProjectCard from "@components/ProjectCard.astro";
+import { compareProjects, buildTagTree } from "@lib/utils";
 import Link from "@components/Link.astro";
+import TagTree from "@components/TagTree.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 
-const blog = (await getCollection("blog"))
+const allPosts = (await getCollection("blog"))
   .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const latestPosts = allPosts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
+
+// 소개에 거는 대표 글. 글이 내려가면 링크도 함께 빠진다
+const highlights = HIGHLIGHTS.filter(({ id }) =>
+  allPosts.some((post) => post.id === id),
+);
+
+const tagTree = buildTagTree(allPosts);
 
 const projects: CollectionEntry<"projects">[] = (
   await getCollection("projects")
 )
   .filter((project) => !project.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .sort(compareProjects)
   .slice(0, SITE.NUM_PROJECTS_ON_HOMEPAGE);
 
 // Structured data: profile links come only from SOCIALS on this site
@@ -38,124 +49,103 @@ const jsonld = {
 
 <Layout title={HOME.TITLE} description={HOME.DESCRIPTION} jsonld={jsonld}>
   <Container>
-    <aside data-pagefind-ignore>
-      <h1 class="font-semibold text-black dark:text-white">
-        Introducing Astro Micro 🔬
-      </h1>
-      <div class="space-y-16">
-        <section>
-          <article class="space-y-4">
-            <span>
-              <p>
-                Astro Micro is an accessible theme for <Link
-                  href="https://astro.build/">Astro</Link
-                >. It's a fork of
-                <Link href="https://github.com/markhorn-dev">
-                  Mark Horn's
-                </Link> popular theme <Link
-                  href="https://astro.build/themes/details/astronano/"
-                  >Astro Nano</Link
-                >. Like Nano, Micro comes with zero frameworks installed.
-              </p>
-              <p>
-                Micro adds features like <Link href="https://pagefind.app/"
-                  >Pagefind</Link
-                > for search, <Link href="https://giscus.app">Giscus</Link> for comments,
-                and more. For a full list of changes, see this <Link
-                  href="/blog/00-micro-changelog">blog post</Link
-                >.
-              </p>
-            </span>
-            <span class="animate">
-              <p>
-                Micro still comes with everything great about Nano — full type
-                safety, a sitemap, an RSS feed, and Markdown + MDX support.
-                Styled with TailwindCSS and preconfigured with system, light,
-                and dark themes.
-              </p>
-              <p>
-                Visit
-                <Link href="https://github.com/trevortylerlee/astro-micro">
-                  Astro Micro on GitHub
+    <div class="space-y-16" data-pagefind-ignore>
+      <section>
+        <h1
+          class="text-2xl leading-snug font-bold tracking-tight text-ink sm:text-3xl sm:leading-snug"
+        >
+          필요한 걸 직접 만드는 <br class="sm:hidden" />백엔드 개발자입니다
+        </h1>
+        <div class="mt-4 space-y-3 leading-relaxed">
+          <p>
+            요즘은 물건을 어디 뒀는지 찾아 주는 웹앱 ‘어디뒀지’랑 Claude Code
+            플러그인을 만들고 있습니다. 그 전에는 NestJS와 Python으로 나를
+            기억하는 AI 비서 JARVIS를 만들었어요.
+          </p>
+          <p>
+            요청이 한꺼번에 들어오거나 서버가 중간에 죽어도 데이터가 안 꼬이게
+            만드는 데 관심이 많습니다. 만들다 막힌 것, 공부한 것을 여기에
+            적어 둡니다.
+          </p>
+        </div>
+
+        <h2 class="mt-10 font-bold text-ink">먼저 읽어 보면 좋은 글</h2>
+        <ul class="mt-3 space-y-4">
+          {
+            highlights.map(({ id, problem, solution }) => (
+              <li>
+                <a
+                  href={`/blog/${id}`}
+                  class="font-medium text-ink underline decoration-accent/50 underline-offset-4 hover:text-accent"
+                >
+                  {problem}
+                </a>
+                <span class="mt-1 block text-[0.9375rem] leading-relaxed">{solution}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="space-y-2">
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 class="text-xl font-bold text-ink">프로젝트</h2>
+          <Link href="/projects">전체 프로젝트</Link>
+        </div>
+        <ul class="divide-y divide-line">
+          {
+            projects.map((project) => (
+              <li>
+                <ProjectCard
+                  project={project}
+                  postCount={
+                    allPosts.filter((p) => p.data.project === project.id).length
+                  }
+                />
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="space-y-5">
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 class="text-xl font-bold text-ink">분류별로 보기</h2>
+          <Link href="/tags">전체 태그</Link>
+        </div>
+        <TagTree nodes={tagTree} open={1} />
+      </section>
+
+      <section class="space-y-2">
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 class="text-xl font-bold text-ink">최신 글</h2>
+          <Link href="/blog">전체 글</Link>
+        </div>
+        <ul>
+          {
+            latestPosts.map((post) => (
+              <li>
+                <ArrowCard entry={post} compact />
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="space-y-3 border-t border-line pt-8">
+        <h2 class="text-xl font-bold text-ink">Contact</h2>
+        <ul class="flex flex-wrap">
+          {
+            SOCIALS.map((social) => (
+              <li class="not-first:before:mx-3 not-first:before:text-muted not-first:before:content-['|']">
+                <Link href={social.HREF} external={social.HREF.startsWith("http")}>
+                  {social.NAME}
                 </Link>
-                to fork the repository to get started.
-              </p>
-            </span>
-          </article>
-        </section>
-
-        <section class="animate space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-y-2">
-            <h2 class="font-semibold text-black dark:text-white">
-              Latest posts
-            </h2>
-            <Link href="/blog"> See all posts </Link>
-          </div>
-          <ul class="not-prose flex flex-col gap-4">
-            {
-              blog.map((post) => (
-                <li>
-                  <ArrowCard entry={post} />
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-
-        <section class="animate space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-y-2">
-            <h2 class="font-semibold text-black dark:text-white">
-              Recent projects
-            </h2>
-            <Link href="/projects"> See all projects </Link>
-          </div>
-          <ul class="not-prose flex flex-col gap-4">
-            {
-              projects.map((project) => (
-                <li>
-                  <ArrowCard entry={project} />
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-
-        <section class="animate space-y-4">
-          <h2 class="font-semibold text-black dark:text-white">
-            Let's Connect
-          </h2>
-          <article>
-            <p>
-              If you want to get in touch with me about something or just to say
-              hi, reach out on social media or send me an email.
-            </p>
-          </article>
-          <ul class="not-prose flex flex-wrap gap-2">
-            {
-              SOCIALS.map((SOCIAL) => (
-                <li class="flex gap-x-2 text-nowrap">
-                  <Link
-                    href={SOCIAL.HREF}
-                    external
-                    aria-label={`${SITE.TITLE} on ${SOCIAL.NAME}`}
-                  >
-                    {SOCIAL.NAME}
-                  </Link>
-                  {"/"}
-                </li>
-              ))
-            }
-            <li class="line-clamp-1">
-              <Link
-                href={`mailto:${SITE.EMAIL}`}
-                aria-label={`Email ${SITE.TITLE}`}
-              >
-                Email
-              </Link>
-            </li>
-          </ul>
-        </section>
-      </div>
-    </aside>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
   </Container>
 </Layout>

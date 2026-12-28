@@ -1,11 +1,11 @@
 ---
-title: "TypeScript interface vs type, 언제 뭘 쓰는가"
-description: "TypeScript에서 interface와 type을 어떤 상황에서 써야 하는지 실제 코드 예시로 정리합니다"
+title: "interface랑 type, 언제 뭘 쓸까"
+description: "둘 다 되니까 코드에 섞이기 쉽다. 어떤 때 뭘 고르는지 예시로 비교했다"
 date: "2026-07-23"
 tags: ["TypeScript"]
 ---
 
-TypeScript를 처음 쓰다 보면 `interface`로도 객체 구조를 정의할 수 있고, `type`으로도 할 수 있다. 둘 다 컴파일되고 에러도 안 난다. 그래서 팀마다 쓰는 방식이 달라지고, 코드베이스 안에서도 뒤섞인다
+TypeScript에서 객체 구조는 `interface`로도 적을 수 있고 `type`으로도 적을 수 있다. 둘 다 컴파일되고 에러도 안 난다. 그래서 한 프로젝트 안에서도 둘이 섞이기 쉽다
 
 ## 둘이 뭔가
 
@@ -88,7 +88,7 @@ type EventHandler = (event: MouseEvent) => void
 type Coordinate = [number, number]
 ```
 
-Mapped type과 Conditional type — 객체 형태임에도 `type`만 가능하다:
+Mapped type과 Conditional type. 객체 모양이어도 `type`으로만 쓸 수 있다:
 
 ```ts
 type Keys = 'a' | 'b'
@@ -97,7 +97,7 @@ type Mapped = { [K in Keys]: string }            // interface로 불가
 type IsString<T> = T extends string ? true : false  // interface로 불가
 ```
 
-## 결정 플로우
+## 뭘 쓸지 고르는 순서
 
 ```
 interface 문법으로 표현 가능?
@@ -115,10 +115,10 @@ NestJS 프로젝트 기준으로 `interfaces/` 폴더에는 `interface`로 정�
 
 ## 알아두면 좋은 것
 
-TypeScript는 구조적 타이핑(Structural Typing)이다. `interface`와 `type` 모두 같은 구조면 서로 호환된다.
+TypeScript는 구조적 타이핑(Structural Typing)이다. `interface`와 `type` 모두 같은 구조면 서로 호환된다
 
-선언 병합은 양날의 검이다. 라이브러리 타입 확장에 유리하지만, 의도치 않게 같은 이름의 `interface`가 두 곳에 선언되면 자동으로 합쳐진다. 이게 싫다면 `type`을 쓰면 중복 선언 자체가 에러가 된다.
+선언 병합은 조심해야 한다. 라이브러리 타입을 확장할 때는 편하지만, 실수로 같은 이름의 `interface`가 두 곳에 선언되면 자동으로 합쳐진다. 이게 싫다면 `type`을 쓰면 중복 선언 자체가 에러가 된다
 
 ---
 
-`enum`과 `as const`도 타입 정의와 함께 자주 혼동되는데, 이건 다음 포스트에서 다룬다
+`enum`과 `as const`도 자주 헷갈리는데, 이건 다음 글에 적었다

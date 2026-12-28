@@ -1,0 +1,52 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ProjectResults from "@components/ProjectResults.astro";
+import { STATUS_LABEL } from "@consts";
+
+type Props = {
+  project: CollectionEntry<"projects">;
+  postCount: number;
+};
+
+const { project, postCount } = Astro.props;
+const { title, description, status, stack, results, demo, phases = [] } = project.data;
+const doneCount = phases.filter((p) => p.status === "done").length;
+const progress = [
+  phases.length > 0 && `${phases.length}단계 중 ${doneCount}단계까지 만듦`,
+  postCount > 0 && `관련 글 ${postCount}개`,
+]
+  .filter(Boolean)
+  .join(", ");
+---
+
+<a href={`/projects/${project.id}`} class="not-prose group flex items-start gap-5 py-6 sm:gap-7">
+  <div class="min-w-0 flex-1">
+    <h3 class="text-lg font-bold text-ink group-hover:text-accent group-hover:underline group-hover:underline-offset-4">
+      <span class="mr-1.5">{title}</span>
+      {status && (
+        <span class="inline-block text-sm font-normal text-muted">{STATUS_LABEL[status]}</span>
+      )}
+    </h3>
+    <p class="mt-1 leading-relaxed">{description}</p>
+    <ProjectResults results={results} />
+    <p class="mt-1.5 text-sm leading-relaxed text-muted">
+      {stack?.join(", ")}
+      {progress && <><br />{progress}</>}
+    </p>
+  </div>
+  {
+    demo && (
+      <img
+        src={demo.poster}
+        alt=""
+        width={demo.width}
+        height={demo.height}
+        loading="lazy"
+        class:list={[
+          "shrink-0 border border-line object-cover object-top",
+          demo.height > demo.width ? "h-40 w-24 sm:h-48 sm:w-32" : "h-20 w-24 sm:h-28 sm:w-48",
+        ]}
+      />
+    )
+  }
+</a>

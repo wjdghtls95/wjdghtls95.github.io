@@ -1,8 +1,8 @@
 ---
-title: "무료 요금제 한도와 요청 수 세기"
-description: "Workers와 Durable Objects 한도가 따로 차는 구조, 요청 수를 세는 위치와 경고선을 정한 기준"
+title: "요청은 25,000건인데 무료 한도가 먼저 찼다면"
+description: "Cloudflare Workers와 Durable Objects는 한도를 따로 센다. 어디서 세고 언제 경고할지 정한 기준"
 date: "2026-12-26"
-tags: ["데이터베이스"]
+tags: ["인프라"]
 qa_done: true
 rewritten: true
 ---
@@ -112,7 +112,7 @@ async function handleWebhook(request: Request, env: Env) {
 
 사용량을 화면에 띄우는 쪽에서도 문제가 나왔다
 작업 현황을 보여주는 도구가 사용량을 표시하면서 요청을 과다하게 보내고 있었다
-관찰하려고 만든 도구가 부하를 만든 셈이라 이것도 고쳤다
+지켜보려고 만든 도구가 오히려 한도를 쓰고 있어서 이것도 고쳤다
 
 ## 경고선은 왜 한도보다 한참 아래에 뒀나
 

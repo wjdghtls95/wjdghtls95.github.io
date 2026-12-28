@@ -49,7 +49,7 @@ direct/*.md push → 퀴즈 없이 바로 발행 (devlog용)
 title: "제목"
 description: "설명"
 date: "2026-07-27"
-tags: ["learning", "TypeScript"]   # learning / project / devlog 중 하나 필수
+tags: ["NestJS", "Prisma"]     # 1~3개, 허용 목록은 AGENTS.md "태그 규칙"
 study: "학습/TypeScript/파일명.md"  # 선택 — 퀴즈 전 읽어볼 Obsidian 노트 경로
 series: "시리즈명"                   # 선택 — 연속 글일 때
 part: 1                              # 선택 — series와 함께 사용
@@ -182,3 +182,7 @@ scripts/
   register-quiz.py    ← KV + Telegram 핸들러
 ~/Documents/projects/quiz-bot/  ← Cloudflare Worker (퀴즈봇)
 ```
+
+## 프로젝트에 작동 영상 넣기
+
+`public/projects/` 에 mp4 와 첫 화면 이미지(jpg)를 두고, `src/content/projects/<이름>.md` 의 `demo` 에 경로·크기·설명을 적는다. 작동 순서는 `flow` 에 한 줄씩 적는다. 실제로 실행해 녹화한 것만 쓰고, 개인 정보가 보이지 않는지 확인한다.

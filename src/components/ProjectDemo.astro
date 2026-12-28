@@ -1,0 +1,55 @@
+---
+type Props = {
+  demo?: {
+    video: string;
+    poster: string;
+    width: number;
+    height: number;
+    alt: string;
+    caption: string;
+  };
+  flow?: string[];
+};
+
+const { demo, flow = [] } = Astro.props;
+const portrait = demo ? demo.height > demo.width : false;
+---
+
+{
+  (demo || flow.length > 0) && (
+    <section
+      aria-label="작동 모습"
+      class:list={[
+        "not-prose my-10 grid gap-8",
+        demo && portrait && flow.length > 0 && "sm:grid-cols-[16rem_1fr] sm:items-center",
+      ]}
+    >
+      {demo && (
+        <figure class:list={[portrait && "mx-auto w-64 max-w-full"]}>
+          <video
+            controls
+            muted
+            playsinline
+            preload="none"
+            poster={demo.poster}
+            width={demo.width}
+            height={demo.height}
+            aria-label={demo.alt}
+            class="h-auto w-full border border-line"
+          >
+            <source src={demo.video} type="video/mp4" />
+          </video>
+          <figcaption class="mt-2 text-sm text-muted">{demo.caption}</figcaption>
+        </figure>
+      )}
+      {flow.length > 0 && (
+        <div>
+          <h2 class="text-lg font-bold text-ink">작동 순서</h2>
+          <ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed marker:text-muted">
+            {flow.map((step) => <li class="pl-1">{step}</li>)}
+          </ol>
+        </div>
+      )}
+    </section>
+  )
+}

@@ -1,18 +1,18 @@
 ---
-title: "Docker — 개발 환경을 코드로 관리하는 법"
-description: "Dockerfile 한 장으로 환경을 고정하는 방법과 pnpm 모노레포, Prisma, Railway 배포에서 만나는 함정 정리"
+title: "Dockerfile을 쓰다가 걸린 것들"
+description: "“내 컴퓨터에서는 되는데”를 없애려고 쓰는 Docker. pnpm 모노레포와 Prisma, Railway에서 막힌 부분"
 date: "2026-10-08"
-tags: ["데이터베이스"]
+tags: ["인프라"]
 qa_done: true
 rewritten: true
 ---
 
-"내 컴퓨터에서는 되는데" 문제는 대부분 환경 차이에서 나온다
-Node.js 버전, 시스템 라이브러리, 설치된 패키지가 개발 머신과 서버에서 조금씩 다르기 때문이다
+내 컴퓨터에서는 되는데 서버에서는 안 될 때가 있다
+대부분 Node.js 버전이나 시스템 라이브러리, 설치된 패키지가 서로 달라서 생긴다
 
-Docker는 이 환경 자체를 코드로 정의해서 해결한다
-어디서 실행해도 같은 환경이 나오고, 의존성까지 한 덩어리로 패키징된다
-Railway 같은 플랫폼은 소스를 직접 빌드하거나 Docker 이미지를 받아서 배포하기 때문에 Dockerfile 한 장이 곧 배포 설명서가 된다
+Docker는 이 환경까지 코드로 적어둔다
+그래서 어디서 실행해도 같은 환경이 나온다
+JARVIS 서버도 Dockerfile을 써서 Railway에 올렸다
 
 ## 용어부터 정리
 
@@ -39,8 +39,7 @@ RUN pnpm --filter server build
 CMD ["sh", "-c", "pnpm --filter server exec prisma migrate deploy && node apps/server/dist/src/main"]
 ```
 
-짧아 보여도 줄마다 이유가 있다
-하나씩 풀어보면 이렇다
+짧지만 그냥 넣은 줄은 없다
 
 ### `--ignore-scripts`
 
@@ -113,10 +112,12 @@ dist/
 # Stage 1: 빌드
 FROM node:22-alpine AS builder
 WORKDIR /app
+RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
+RUN pnpm prune --prod   # devDependency 제거
 
 # Stage 2: 실행 (빌드 도구 없이 dist만 복사)
 FROM node:22-alpine
@@ -138,9 +139,9 @@ CMD ["node", "dist/main"]
 | 적합한 상황 | 모노레포, 빠른 초기 배포 | 단일 패키지, 이미지 크기가 중요할 때 |
 
 단일 스테이지는 쉽고 디버깅하기 편한 대신 이미지가 무겁다
-이미지 크기나 pull 시간이 문제가 되는 시점이 오면 그때 Multi-stage로 옮기는 게 현실적인 순서다
+이미지 크기나 pull 시간이 문제가 되면 그때 Multi-stage로 옮기려고 한다
 
-## 함정 모음
+## 배포할 때 걸리는 것들
 
 - **`EXPOSE` + Railway**: 포트가 고정돼서 `PORT` 환경 변수가 무시되고 502가 난다
 - **`--ignore-scripts` 뒤 `prisma generate`**: lifecycle이 스킵되니 별도로 실행하지 않으면 Prisma Client가 없다
