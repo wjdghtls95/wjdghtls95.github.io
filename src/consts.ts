@@ -128,7 +128,7 @@ export const AUTHOR = {
 
 export const SOCIALS: Socials = [
   {
-    NAME: "wjdghtls11@gmail.com",
+    NAME: "E-Mail",
     HREF: "mailto:wjdghtls11@gmail.com",
   },
   {

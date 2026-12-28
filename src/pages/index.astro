@@ -134,10 +134,10 @@ const jsonld = {
 
       <section class="space-y-3 border-t border-line pt-8">
         <h2 class="text-xl font-bold text-ink">Contact</h2>
-        <ul class="flex flex-wrap gap-4">
+        <ul class="flex flex-wrap">
           {
             SOCIALS.map((social) => (
-              <li>
+              <li class="not-first:before:mx-3 not-first:before:text-muted not-first:before:content-['|']">
                 <Link href={social.HREF} external={social.HREF.startsWith("http")}>
                   {social.NAME}
                 </Link>
