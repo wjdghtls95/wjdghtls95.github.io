@@ -7,8 +7,8 @@ qa_done: true
 rewritten: true
 ---
 
-컨테이너가 떴고 health check도 통과했는데 모든 요청이 502로 떨어지는 경우가 있다
-원인은 서버가 `127.0.0.1`에만 바인딩돼 있어서 로드밸런서가 컨테이너에 닿지 못하는 것이다
+컨테이너는 떴고 로그에도 에러가 없는데 모든 요청이 502로 떨어지는 경우가 있다
+서버가 `127.0.0.1`에서만 듣고 있거나 플랫폼이 보는 포트와 다르면 이렇게 된다
 
 Railway와 Vercel을 쓰면 설정을 많이 안 해도 배포할 수 있다
 AWS EC2는 VPC, 보안 그룹, 로드밸런서, IAM까지 직접 챙겨야 해서 할 일이 많다
@@ -21,9 +21,11 @@ AWS EC2는 VPC, 보안 그룹, 로드밸런서, IAM까지 직접 챙겨야 해�
 
 NestJS 서버에는 BullMQ Worker와 SSE가 있다
 둘 다 프로세스가 계속 떠 있어야 하고 연결이 유지돼야 한다
-Vercel 함수는 요청이 올 때만 실행되는 서버리스라 상시 메모리가 없고, Worker를 돌릴 수 없다
+배포할 때 Vercel은 요청이 올 때만 함수를 실행하는 방식이라 Worker를 계속 띄워 둘 수 없었다
 
-그래서 서버는 Railway, 웹은 Vercel로 분리한다
+그래서 서버는 Railway, 웹은 Vercel로 분리했다
+
+2026년 12월에 다시 찾아보니 Vercel에도 컨테이너를 계속 띄워 두는 [Daemons](https://vercel.com/docs/daemons)가 생겼다. 지금 고른다면 같이 비교해 볼 만하다
 
 | | Railway | Vercel |
 |--|---------|--------|
@@ -31,7 +33,7 @@ Vercel 함수는 요청이 올 때만 실행되는 서버리스라 상시 메모
 | 적합한 것 | NestJS, BullMQ, WebSocket, SSE | Next.js, 정적 사이트 |
 | Cold Start | 없음 | 있음 |
 | 비용 | 상시 과금 | 요청당 과금 |
-| Dockerfile | 지원 | 미지원 (Next.js 자동 빌드) |
+| Dockerfile | 지원 | 베타로 지원 (Next.js는 없어도 자동 빌드) |
 
 ## 배포 흐름
 
@@ -45,8 +47,8 @@ Vercel:  push → next build → Edge Network 배포 → NEXT_PUBLIC_API_URL로 
 ## 0.0.0.0 바인딩
 
 ```typescript
-// ❌ 기본값은 localhost(127.0.0.1) 바인딩, Railway 로드밸런서가 접근 못 해서 502
-await app.listen(3001);
+// ❌ 컨테이너 안에서만 접근 가능, 포트도 PORT를 안 따라감
+await app.listen(3001, '127.0.0.1');
 
 // ✅ 모든 네트워크 인터페이스에서 수신
 await app.listen(process.env.PORT ?? 3001, '0.0.0.0');
@@ -54,7 +56,8 @@ await app.listen(process.env.PORT ?? 3001, '0.0.0.0');
 
 Docker 컨테이너 안에서 `127.0.0.1`은 컨테이너 자신만 접근할 수 있다
 Railway 로드밸런서는 컨테이너 바깥에서 들어오기 때문에 `0.0.0.0`이어야 한다
-두 번째 인자를 빠뜨리면 컨테이너는 정상으로 보이는데 요청만 전부 502가 된다
+NestJS 기본인 Express는 주소를 안 적어도 모든 인터페이스에서 듣는다. Fastify 어댑터는 안 적으면 `127.0.0.1`이라 꼭 적어야 한다
+JARVIS는 Express지만 헷갈리지 않게 `0.0.0.0`을 직접 적어 뒀다
 
 ## EXPOSE는 지운다
 
@@ -85,7 +88,7 @@ RUN DATABASE_URL="postgresql://x:x@localhost:5432/x" pnpm --filter server exec p
 RUN pnpm install --frozen-lockfile --ignore-scripts
 ```
 
-`package.json`의 `prepare` 스크립트가 `husky install`을 실행하는데, Docker 이미지에는 git이 없어서 설치가 실패하고 빌드 전체가 멈춘다
+`package.json`의 `prepare` 스크립트가 `husky install`을 실행하는데, husky가 설치되지 않는 환경이면 명령을 못 찾아서 빌드 전체가 멈춘다. 배포 이미지에는 git hooks가 필요 없으니 건너뛰는 게 맞다
 `--ignore-scripts`는 `prepare`, `postinstall` 같은 lifecycle 스크립트를 전부 건너뛴다
 
 대신 자동으로 돌던 `prisma generate`도 같이 사라진다
@@ -122,7 +125,7 @@ const nextConfig = {
 ## Upstash Redis는 TLS로 붙는다
 
 ```
-REDIS_URL=rediss://default:password@my-redis.upstash.io:6380
+REDIS_URL=rediss://default:password@my-redis.upstash.io:6379
 ```
 
 스킴이 `redis://`가 아니라 `rediss://`다, 끝의 `s`가 TLS를 뜻한다

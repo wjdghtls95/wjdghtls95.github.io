@@ -70,12 +70,12 @@ Redis는 값을 string으로만 저장해서 객체는 이렇게 다룬다
 
 ```typescript
 // ✅ 저장할 땐 stringify, 읽을 땐 null 체크 후 parse
-await redis.set('user:1', JSON.stringify({ name: 'Jungho' }), 'EX', 3600);
+await redis.set('user:1', JSON.stringify({ name: '홍길동' }), 'EX', 3600);
 const value = await redis.get('user:1');
 const user = value ? JSON.parse(value) : null;
 
 // ❌ 객체를 그대로 넣거나, null인데 바로 parse
-await redis.set('user:1', { name: 'Jungho' });   // "[object Object]"가 저장됨
+await redis.set('user:1', { name: '홍길동' });   // "[object Object]"가 저장됨
 JSON.parse(await redis.get('user:2'));            // 없는 키면 null을 parse하게 됨
 ```
 
@@ -106,6 +106,10 @@ BullModule.forRoot({
 
 BullMQ는 `bull:*` 패턴의 키를 쓰니까 앱 캐시 키에는 `briefing:` 같은 prefix를 붙여서 구분한다
 
+메모리가 찼을 때의 설정도 부딪힌다. 캐시는 오래된 키를 지워도 되지만 큐는 잡이 지워지면 안 된다
+
+BullMQ 문서는 `maxmemory-policy`를 `noeviction`으로 두라고 한다. 이러면 캐시도 자동으로 안 지워지니 캐시 키에 TTL을 꼭 걸고, 캐시가 커지면 Redis를 따로 두는 게 낫다
+
 그리고 BullMQ는 자기 ioredis 연결을 따로 쓰기 때문에 NestJS 쪽 Redis 클라이언트와 설정을 각각 관리해야 한다
 
 ## Upstash Redis와 TLS
@@ -113,7 +117,7 @@ BullMQ는 `bull:*` 패턴의 키를 쓰니까 앱 캐시 키에는 `briefing:` �
 Upstash 같은 관리형 Redis는 URL 스킴부터 다르다
 
 ```
-REDIS_URL=rediss://default:password@my-redis.upstash.io:6380
+REDIS_URL=rediss://default:password@my-redis.upstash.io:6379
 ```
 
 `redis://`는 평문이고 `rediss://`는 TLS다. 's' 하나 차이지만 연결 방식이 다르다
@@ -142,6 +146,7 @@ URL을 직접 파싱해서 스킴으로 TLS를 정하면 로컬은 평문, 배�
 - TTL 단위는 `'EX'`가 초, `'PX'`가 밀리초
 - `rediss://`면 `tls: {}` 필수
 - 캐시 키와 BullMQ 키는 prefix로 분리
+- 큐가 같이 있으면 `maxmemory-policy`는 `noeviction`
 - TTL만 믿지 말고, 원본이 바뀌었을 때 캐시를 어떻게 지울지도 정해두기
 
 RAM에 두는 데이터는 설정에 따라 날아갈 수 있다

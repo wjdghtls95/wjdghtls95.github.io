@@ -92,13 +92,15 @@ async process(job: Job<MemoryExtractJobData>): Promise<void> {
 }
 ```
 
+이 코드는 AI 호출까지 트랜잭션 안에 있어서 답을 기다리는 동안 DB 연결을 잡고 있다. DB 작업만 묶는 방법은 [CLS 글](/blog/cls)에 적었다
+
 ## 삽질한 것
 
-**같은 클래스 안에서 `this.method()`로 `@Transactional()` 메서드를 직접 호출하면 AOP가 안 먹는다**
+**`this.method()`로 불러도 트랜잭션이 걸린다**
 
-NestJS의 AOP는 DI 컨테이너가 만들어준 프록시를 거쳐야 동작하는데, `this.method()` 직접 호출은 그 프록시를 우회한다
+Spring의 `@Transactional`은 프록시를 거쳐야 해서 같은 클래스 안에서 부르면 안 걸린다. 여기도 그럴 줄 알았는데 아니었다
 
-트랜잭션이 필요한 함수는 항상 외부(다른 클래스나 다른 public 메서드)에서 호출되도록 구조를 잡아야 한다
+이 데코레이터는 클래스를 정의할 때 메서드 자체를 감싼 함수로 바꿔 놓는다. 그래서 위의 `this.rotate()`처럼 `private` 메서드를 안에서 불러도 된다
 
 **PostgreSQL은 트랜잭션 안에서 에러 한 번 나면 그 뒤 쿼리를 전부 거부한다**
 

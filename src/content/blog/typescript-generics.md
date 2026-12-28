@@ -152,10 +152,11 @@ class UserRepository extends BaseRepository<User> {
   async findById(id: string): Promise<User | null> {
     return this.db.user.findUnique({ where: { id } });
   }
+  // findAll, save도 구현해야 컴파일된다 (여기서는 생략)
 }
 ```
 
-공통 로직은 `BaseRepository`에 두고, 타입별 구현만 서브클래스에서 담당한다
+어떤 메서드가 있어야 하는지는 `BaseRepository`가 정하고, 구현은 서브클래스가 맡는다
 
 ## 안 써도 되는 경우
 

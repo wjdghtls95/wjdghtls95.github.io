@@ -38,7 +38,7 @@ BullMQ는 Redis 기반 잡 큐다
 - `queue.add()`로 잡을 넣으면 waiting 상태로 대기
 - Worker가 pickup하면 active로 전환
 - `process()`가 성공하면 completed, 예외를 던지면 failed
-- failed 상태에서 남은 attempts가 있으면 다시 waiting으로 돌아가 재시도
+- 남은 `attempts`가 있으면 failed로 끝나지 않고 다시 대기했다가 재시도, `attempts`를 안 정하면 재시도 없음
 - delay 옵션이 있는 잡은 waiting 전에 delayed 상태를 거쳐 대기 시간이 지나야 waiting으로 넘어감
 
 ### Processor 정의
@@ -117,10 +117,12 @@ await this.taskRemindQueue.add(
   { taskId: task.id },
   {
     delay,                             // 밀리초, 이 시간 후 active로 전환
-    jobId: `task-remind:${task.id}`,   // 같은 taskId의 중복 잡 방지
+    jobId: task.id,                    // 같은 할 일의 중복 잡 방지
   }
 )
 ```
+
+`jobId`에 `:`을 넣을 때는 조심해야 한다. BullMQ 5는 `task-remind:123`처럼 넣으면 `Custom Id cannot contain :` 에러를 던진다 (예전 형식 때문에 세 토막인 것만 통과한다)
 
 ### Cron Job
 
@@ -134,7 +136,7 @@ async onModuleInit(): Promise<void> {
     {},
     {
       repeat: { pattern: '0 0 * * *', tz: 'UTC' },  // 매일 UTC 00:00
-      jobId: 'briefing-daily-cron',                  // 중복 등록 방지
+      jobId: 'briefing-daily-cron',
     },
   )
 }
@@ -166,11 +168,10 @@ try/catch 없이 호출하면 취소 요청 자체가 예외로 끝나버린다
 ```typescript
 // task.service.ts — 할 일 취소 시 pending reminder 제거
 async cancelTaskReminder(taskId: string): Promise<void> {
-  const jobId = `task-remind:${taskId}`
   const jobs = await this.taskRemindQueue.getJobs(['waiting', 'delayed'])
 
   for (const job of jobs) {
-    if (job.opts?.jobId === jobId) {
+    if (job.id === taskId) {
       try {
         await job.remove()  // active 상태의 잡은 remove() 불가, throw
       } catch {
@@ -243,7 +244,7 @@ JARVIS에도 반환값을 확인하지 않는 코드가 있었고, 이걸 고치
 그 밖에 조심할 것들
 
 - 큐명·잡명 문자열 리터럴을 반복 쓰면 나중에 바꿀 때 한 곳도 놓치기 쉽다, `TASK_REMIND_JOB` 같은 상수로 빼둔다
-- cron 잡은 `jobId` 없이 등록하면 `onModuleInit`이 재실행될 때마다 새 cron이 쌓인다
+- 같은 이름, 같은 주기로 다시 등록하는 건 괜찮은데 주기를 바꿔서 배포하면 예전 cron이 안 지워지고 둘 다 돈다. 새로 짠다면 `upsertJobScheduler()`를 쓴다, ID가 같으면 새 주기로 바꿔 준다
 - `delay` 값이 음수가 될 수 있다는 걸 놓치기 쉽다, `reminderAt`이 이미 지난 시각이면 delay가 음수가 되고 즉시 실행된다 (의도한 동작인지 확인 필요)
-- Processor에서 throw하면 retry로 이어진다, `return`으로 정상 종료해야 completed 처리된다, 잡을 실패로 만들고 싶을 때만 throw
+- Processor에서 throw하면 `attempts`가 남은 만큼 재시도한다, `return`으로 정상 종료해야 completed 처리된다, 잡을 실패로 만들고 싶을 때만 throw
 - `@Transactional()`은 BullMQ worker에도 그대로 붙는다, HTTP 미들웨어 없이도 자체적으로 CLS context를 만들어주기 때문에 `@UseCls()`가 따로 필요 없다

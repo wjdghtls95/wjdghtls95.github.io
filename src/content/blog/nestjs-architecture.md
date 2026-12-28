@@ -11,7 +11,7 @@ Express나 Fastify는 코드 구조를 정해주지 않는다
 
 파일을 어디에 두든 동작은 하니까, 프로젝트가 커질수록 어떤 로직이 어디 있는지 찾기가 점점 어려워진다
 
-NestJS는 여기에 Module, Controller, Service, Repository라는 레이어를 강제하고, 그 사이 의존성을 DI 컨테이너가 자동으로 주입한다
+NestJS는 Module, Controller, Provider라는 틀을 주고, 그 사이 의존성을 DI 컨테이너가 자동으로 주입한다. Service와 Repository로 나누는 건 강제는 아니고 많이 쓰는 방식이다
 
 어디에 뭘 둘지 고민할 일이 줄고, 테스트할 때 의존성을 갈아끼우기도 쉽다
 
@@ -145,7 +145,7 @@ Config, Database 관련 설정을 매 모듈마다 반복하지 않아도 된다
 
 ## 삽질한 것
 
-**글로벌 필터, 파이프, 가드는 DI 밖이라 주입이 안 된다**
+**`useGlobalFilters()`로 등록하면 DI를 못 쓴다**
 
 ```typescript
 // 이렇게 쓰면 DI 컨테이너 밖에서 수동으로 인스턴스를 만드는 거라

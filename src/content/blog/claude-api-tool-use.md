@@ -170,6 +170,6 @@ tool_use_id가 일치하지 않으면 Claude가 오류 응답을 낸다
 `tool_result`의 `tool_use_id`가 `tool_use`의 `id`와 다르면 Claude가 인식을 못 하기 때문이다
 `pending_tool_use.id`를 `tool_results[0].tool_use_id`에 그대로 넘기면 해결된다
 
-Round 2에서 tools를 안 지우면 무한 루프 위험이 있다
-tools가 남아있으면 Claude가 Round 2에서도 또 tool_use를 반환할 수 있어서다
+Round 2에서 tools를 안 지우면 답 대신 함수를 또 부를 수 있다
+JARVIS는 두 번까지만 부르게 만들어서, 이러면 답이 비어 버린다
 `tools = None if is_round2 else [GET_FREE_SLOTS_TOOL]`로 명시적으로 꺼야 한다

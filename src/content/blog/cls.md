@@ -1,6 +1,6 @@
 ---
 title: "tx를 계속 넘기기 싫어서 쓴 CLS"
-description: "파라미터로 넘기던 트랜잭션을 @Transactional()로 바꿨다. 인터셉터를 안 쓴 이유와 BullMQ에서 다르게 한 부분"
+description: "파라미터로 넘기던 트랜잭션을 @Transactional()로 바꿨다. 인터셉터를 안 쓴 이유와 BullMQ에서 조심할 부분"
 date: "2026-11-07"
 tags: ["NestJS", "Prisma", "아키텍처"]
 qa_done: true
@@ -133,7 +133,7 @@ L = λ × W   (평균 연결 수 = 처리율 × 평균 체류 시간)
 
 SSE 엔드포인트에는 붙이지 않으니 연결 고갈이 생기지 않는다
 
-## BullMQ에서는 범위를 직접 지정한다
+## BullMQ에서는 범위를 좁힌다
 
 BullMQ worker는 HTTP 요청이 아니라서 ClsMiddleware가 실행되지 않는다
 
@@ -154,7 +154,9 @@ export class TransactionRunner {
 }
 ```
 
-DB 작업 구간만 `TransactionRunner.run()`으로 감싸고, inference API 호출은 바깥에 둔다
+이런 클래스를 하나 만들어 DB 작업 구간만 `run()`으로 감싸고, inference API 호출은 바깥에 두면 된다
+
+JARVIS의 메모리 추출 잡은 아직 메서드 전체가 묶여 있어서 이렇게 바꿔야 한다
 
 ```ts
 // ❌ 외부 호출이 tx 안에 들어가 연결을 오래 잡는다

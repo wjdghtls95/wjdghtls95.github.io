@@ -89,10 +89,10 @@ private buildMessage(token: string, platform: Platform, payload: FcmPayload): Me
       apns: {
         payload: {
           aps: {
-            alert: {
-              title: payload.title,
-              body: payload.body,
-            },
+            // silent push에는 alert와 sound를 넣지 않아야 화면에 안 뜬다
+            alert: payload.silent
+              ? undefined
+              : { title: payload.title, body: payload.body },
             sound: payload.silent ? undefined : 'default',
             contentAvailable: payload.silent ? true : undefined,  // silent push
           },
@@ -116,7 +116,7 @@ private buildMessage(token: string, platform: Platform, payload: FcmPayload): Me
 }
 ```
 
-다른 곳은 세 군데
+다른 곳은 세 군데. 이 코드는 iOS의 Silent만 처리했고 Android는 아직 일반 알림으로 나간다
 
 | | iOS | Android |
 |--|-----|---------|
@@ -124,33 +124,36 @@ private buildMessage(token: string, platform: Platform, payload: FcmPayload): Me
 | Silent | `aps.contentAvailable: true` | FCM data-only message |
 | 소리 | `aps.sound: 'default'` | FCM 자동 처리 |
 
-같은 `send()`를 호출해도 내부에서 이 분기를 안 타면 iOS에서는 알림이 아예 안 뜬다
+제목과 본문만 보낸다면 공통 `notification` 하나로도 iOS와 Android에 다 뜬다
+
+소리나 Silent처럼 플랫폼마다 다른 설정이 필요할 때 이렇게 나눈다
 
 ### 토큰 만료 감지하기
 
 ```typescript
 private isExpiredTokenError(err: unknown): boolean {
-  if (err && typeof err === 'object' && 'errorInfo' in err) {
-    const firebaseErr = err as { errorInfo?: { code?: string } };
-    return firebaseErr.errorInfo?.code === 'messaging/registration-token-not-registered';
-  }
-  return false;
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'code' in err &&
+    err.code === 'messaging/registration-token-not-registered'
+  );
 }
 ```
 
-에러 코드가 `errorInfo.code` 아래 있다는 걸 모르면 여기서 한 번 막힌다
+에러 코드는 `err.code`로 읽는다. JARVIS는 안쪽에 있는 `errorInfo.code`를 읽고 있었는데 이 방법은 SDK 버전이 오르면 깨진다
 
 ```typescript
-// ❌ Firebase Admin SDK v9 이후로는 이렇게 접근 안 됨
-err.code === 'messaging/registration-token-not-registered'
-
-// ✅ errorInfo 한 겹 더 들어가야 함
+// ❌ SDK 내부 필드라 v14에서는 undefined
 err.errorInfo?.code === 'messaging/registration-token-not-registered'
+
+// ✅ v9, v12, v14에서 모두 읽힌다
+err.code === 'messaging/registration-token-not-registered'
 ```
 
 만료된 토큰이면 `deactivateByToken()`으로 DB에서 비활성화하고 return
 
-throw하면 BullMQ가 같은 job을 재시도하고, 재시도해도 토큰은 똑같이 만료 상태라 무한 루프로 이어진다
+throw하면 BullMQ가 같은 job을 재시도하고, 토큰은 그대로 만료 상태라 `attempts`를 다 쓸 때까지 실패만 반복한다
 
 ### 여러 기기에 동시 발송하기
 
@@ -180,19 +183,19 @@ export interface FcmPayload {
 
 ## 삽질한 것
 
-`err.code`로 바로 접근하면 항상 undefined다
+`errorInfo.code`를 읽던 코드는 SDK v14에서 조용히 멈춘다
 
-Firebase Admin SDK v9부터 에러 구조가 `errorInfo.code`로 한 겹 더 들어가서, 이 위치를 모르면 만료 토큰 감지 자체가 안 된다
+`errorInfo`가 없어져서 만료된 토큰을 알아보지 못하고, 에러도 따로 나지 않는다. 공개된 필드인 `err.code`를 써야 한다
 
 `deactivateByToken()` 다음에 return을 빼먹으면 문제가 더 커진다
 
 throw하면 BullMQ가 재시도하고, 재시도해도 토큰은 여전히 만료 상태니까 같은 실패가 반복된다
 
-iOS 알림이 안 온다면 코드보다 먼저 Firebase 콘솔의 APNs 인증서(.p8 키) 등록부터 확인하는 게 낫다
+iOS 알림이 안 온다면 코드보다 먼저 Firebase 콘솔의 APNs 인증 키(.p8) 등록부터 확인하는 게 낫다
 
-`Promise.all`은 기기 하나가 진짜 예외를 던지면 나머지 발송까지 끊긴다
+`Promise.all`은 기기 하나에서 예외가 나면 바로 실패로 끝난다. 이미 시작한 나머지 발송은 멈추지 않는다
 
-`send()` 내부에서 토큰 만료를 미리 삼켜서 이 위험을 줄였지만, 네트워크 에러처럼 진짜 예외가 섞이면 `allSettled`나 개별 try/catch가 더 안전하다
+그래서 잡이 재시도되면 알림을 이미 받은 기기에도 한 번 더 간다. `allSettled`로 결과를 모아서 실패한 기기에만 다시 보내는 쪽이 안전하다
 
 기기를 언제 등록하는지도 봐야 한다
 

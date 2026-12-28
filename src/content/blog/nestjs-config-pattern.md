@@ -30,7 +30,7 @@ rewritten: true
 `registerAs('jwt', factory)`가 하는 일:
 
 - `'jwt'` 네임스페이스 아래 config 객체 등록
-- `.KEY` 프로퍼티로 DI 토큰 노출 (`jwtConfig.KEY === 'jwt'`)
+- `.KEY` 프로퍼티로 DI 토큰 노출 (`jwtConfig.KEY`의 값은 `'CONFIGURATION(jwt)'`)
 - factory 반환 타입을 TypeScript가 그대로 추론
 
 ```ts
@@ -152,11 +152,14 @@ this.appConfig = app.get(ConfigService).get<AppConfig>('app')!;
 **필드명 충돌**
 
 ```ts
-// ❌ import한 jwtConfig와 필드명 jwtConfig가 겹쳐서 순환 참조 에러
+// ❌ typeof jwtConfig가 import한 값이 아니라 필드 자신을 가리킨다 (TS2502)
+@Inject(jwtConfig.KEY) private readonly jwtConfig: ConfigType<typeof jwtConfig>
+
+// ✅ 인터페이스를 타입으로 쓰면 이름이 겹쳐도 괜찮다
 @Inject(jwtConfig.KEY) private readonly jwtConfig: JwtConfig
 ```
 
-인터페이스(`JwtConfig`)를 타입으로 직접 import해서 쓰면 피할 수 있다
+`ConfigType`을 쓰고 싶으면 필드 이름을 `config`처럼 다르게 짓는다
 
 **`isGlobal` 빼먹기**
 

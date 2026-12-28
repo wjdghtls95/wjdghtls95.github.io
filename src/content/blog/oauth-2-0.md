@@ -44,7 +44,7 @@ OAuth 2.0을 쓰면 둘 다 안 해도 된다
 
 ## JARVIS에서 실제로 어떻게 썼나
 
-### GoogleStrategy에 scope와 accessType을 넣는다
+### scope는 Strategy에, accessType은 Guard에 넣는다
 
 Passport 공식 예제는 scope에 `email`, `profile`만 넣는다
 
@@ -66,7 +66,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
 }
 ```
 
-JARVIS는 Google Calendar 연동이 필요해서 여기에 두 가지를 더 얹는다
+JARVIS는 Google Calendar 연동이 필요해서 scope를 더 넣고 Guard에도 옵션을 준다
 
 ```typescript
 @Injectable()
@@ -77,10 +77,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
       clientSecret: config.clientSecret,
       callbackURL: config.callbackUrl,
       scope: ['email', 'profile', 'https://www.googleapis.com/auth/calendar'],
-      // @types/passport-google-oauth20에 없는 파라미터라 as any로 우회
-      accessType: 'offline',   // Refresh Token 포함
-      prompt: 'consent',       // 매번 동의 화면 — RT 항상 받음
-    } as any);
+    });
   }
 
   async validate(accessToken: string, refreshToken: string, profile: any, done: VerifyCallback) {
@@ -99,7 +96,23 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
 }
 ```
 
-`scope`에 calendar 권한을 추가했고, `accessType: 'offline'`으로 Google Refresh Token을 받는다
+`accessType`과 `prompt`는 Guard에서 넘긴다
+
+```typescript
+@Injectable()
+export class GoogleAuthGuard extends AuthGuard('google') {
+  getAuthenticateOptions() {
+    return {
+      accessType: 'offline', // Refresh Token 포함
+      prompt: 'consent',     // 매번 동의 화면, RT 항상 받음
+    };
+  }
+}
+```
+
+JARVIS에는 이 둘을 Strategy의 `super({...})`에 `as any`로 넣어 뒀었다. 에러는 안 나는데 Google로 가는 주소를 찍어 보면 `access_type`과 `prompt`가 빠져 있다
+
+`passport-google-oauth20`은 이 값을 생성자가 아니라 `authenticate()`를 부를 때 받은 옵션에서만 읽는다
 
 `prompt: 'consent'`가 없으면 재로그인 시 Refresh Token이 빠진다
 
@@ -172,7 +185,7 @@ JARVIS는 공개 배포 전에 이 Sensitive Scope 심사를 따로 신청해야
 ## 조심할 것
 
 - `accessType: 'offline'` + `prompt: 'consent'`는 항상 쌍으로 써야 한다, 하나라도 빠지면 첫 로그인에만 RT가 오고 재로그인부터는 미포함되어 Calendar 백그라운드 접근이 끊긴다
-- `@types/passport-google-oauth20`가 `accessType`, `prompt` 타입을 지원하지 않아서 `as any` 캐스팅으로 우회했다
+- 타입 에러를 `as any`로 넘기기 전에 그 값이 정말 쓰이는지 본다, 생성자에 넣은 `accessType`은 조용히 무시된다
 - `profile.emails?.[0]?.value`는 optional chaining이 필수다, 일부 Google 계정은 이메일이 없을 수 있다
 - 콜백 URL 도메인이 Google Cloud Console의 `Authorized redirect URIs`와 정확히 일치해야 한다, 다르면 `redirect_uri_mismatch` 에러가 난다
 - 로컬 개발환경의 `http://localhost` 콜백 URL도 Google Console에 별도로 등록해야 동작한다

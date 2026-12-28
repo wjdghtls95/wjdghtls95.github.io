@@ -100,7 +100,7 @@ MMLU, GSM8k 같은 표준화된 시험 문제집으로 평가하는 방법
 LLM-as-a-Judge 문제점
 
 - Positional bias, 먼저 나온 선택지를 더 좋다고 채점하는 경향
-- Self-consistency, 자기 출력을 스스로 평가하면 자기 편향
+- Self-enhancement bias, 자기가 쓴 답에 점수를 더 주는 경향
 - 채점자 LLM을 교체하면 점수 기준 자체가 달라짐
 
 MT-Bench 논문(Zheng et al., 2023)이 이 문제를 처음 체계화했다

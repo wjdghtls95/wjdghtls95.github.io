@@ -48,7 +48,24 @@ if (count > DAILY_FREE_LIMIT) {
 - `INCR`는 키가 있든 없든 +1만 하고 기존 TTL은 건드리지 않는다
 
 두 명령 사이에 프로세스가 죽어도 괜찮다
-TTL은 키가 만들어지는 순간 같은 명령 안에서 이미 붙어 있으니 TTL 없는 키가 생길 수 없다
+TTL은 키가 만들어지는 순간 같은 명령 안에서 이미 붙어 있다
+
+### 그래도 남는 틈
+
+자정 직전에는 아직 문제가 생길 수 있다
+`SET NX`를 할 때는 키가 있어서 그냥 지나갔는데 `INCR` 직전에 키가 만료되면, `INCR`이 TTL 없는 키를 새로 만든다
+
+두 명령을 Lua 스크립트 하나로 묶으면 이 틈까지 없어진다
+
+```ts
+const script = `
+  redis.call('SET', KEYS[1], 0, 'EX', ARGV[1], 'NX')
+  return redis.call('INCR', KEYS[1])
+`;
+const count = await redis.eval(script, 1, key, ttlSeconds);
+```
+
+JARVIS에는 아직 `SET NX`와 `INCR`을 따로 부르는 코드가 들어 있다
 
 ## 자정까지 남은 초로 TTL 계산
 
@@ -66,6 +83,7 @@ function secondsUntilLocalMidnight(timezoneOffsetMinutes: number): number {
 ```
 
 UTC 자정이 아니라 유저 시간대 기준이라 한국 유저는 한국 자정에 카운터가 리셋된다
+`setHours`는 서버 시간대를 따르니 서버가 UTC로 돌아갈 때만 맞는 계산이다. 서버 시간대와 상관없게 하려면 `setUTCHours`를 쓴다
 
 ## Redis가 죽으면 어떻게 할까
 
@@ -97,4 +115,4 @@ const count = await this.chatRateLimitService
 ## 다음에 카운터를 만들 때
 
 값을 바꾸는 명령과 TTL을 거는 명령이 나뉘어 있으면 그 사이에 틈이 생긴다
-키를 만드는 시점에 TTL까지 한 번에 붙이고, 이후엔 TTL에 손대지 않는 명령만 쓰면 된다
+키를 만들면서 TTL까지 한 번에 붙이고, 명령이 둘 이상이면 Lua로 묶는 게 안전하다

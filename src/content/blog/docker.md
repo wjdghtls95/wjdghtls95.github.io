@@ -112,10 +112,12 @@ dist/
 # Stage 1: 빌드
 FROM node:22-alpine AS builder
 WORKDIR /app
+RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
+RUN pnpm prune --prod   # devDependency 제거
 
 # Stage 2: 실행 (빌드 도구 없이 dist만 복사)
 FROM node:22-alpine

@@ -82,9 +82,9 @@ type SystemErrorCode = `SYS_${string}`;
 type ErrorCode = AuthErrorCode | UserErrorCode | SystemErrorCode;
 ```
 
-`AUTH_001`, `USER_001`, `SYS_001` 같은 형식만 허용된다
+`AUTH_001`처럼 정해진 접두사로 시작하는 문자열만 들어간다. 뒤에 숫자 세 자리가 오는지까지는 못 본다
 
-JARVIS AI에서는 에러 코드를 `DOMAIN_ERRORS` 상수로 관리하는데, 새 에러를 추가할 때 이 타입으로 형식을 컴파일 타임에 강제한다
+JARVIS는 에러 코드를 `DOMAIN_ERRORS` 상수 하나에 모아 둔다. 이 타입은 아직 안 붙였는데, 붙이면 접두사를 잘못 적었을 때 컴파일에서 걸린다
 
 ### 도메인 이벤트 이름
 

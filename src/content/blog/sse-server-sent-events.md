@@ -29,7 +29,7 @@ sse(): Observable<MessageEvent> {
 }
 ```
 
-이 방식은 RxJS 의존성이 생기고, 스트림 중단이나 에러 처리를 세밀하게 제어하기 어려워진다
+이 방식은 스트림을 RxJS Observable로 감싸야 하고, 중단이나 에러 처리도 RxJS 방식으로 해야 한다
 
 JARVIS AI에서는 `@Res()` + `for await...of` AsyncGenerator로 HTTP keep-alive 연결을 직접 관리하는 쪽을 택했다
 
@@ -149,5 +149,5 @@ SSE 이벤트는 `data: ...\n\n` 형식으로, 페이로드 뒤에 이중 개행
 - `res.flushHeaders()` 전에 예외를 던져야 에러 응답이 가능하다, 헤더가 커밋된 후에는 상태 코드를 바꿀 수 없다
 - `@Res()`를 쓰면 `passthrough` 기본값이 `false`라 NestJS interceptor가 응답을 가로채지 않는다, `@Res({ passthrough: true })`로 바꾸면 이 흐름과 충돌
 - `TextDecoder`에 `stream: true` 옵션이 빠지면 한글 같은 멀티바이트 문자가 청크 경계에서 깨진다
-- `frames.pop()`으로 버퍼를 관리하지 않으면 같은 이벤트가 두 번 yield된다
+- `frames.pop()`으로 덜 온 조각을 남겨 두지 않으면 청크 경계에서 이벤트가 잘린 채로 나간다
 - 추론 서버가 이미 `[DONE]`을 보내도, NestJS가 별도로 `[DONE]`을 한 번 더 써야 클라이언트가 스트림 종료를 인식한다

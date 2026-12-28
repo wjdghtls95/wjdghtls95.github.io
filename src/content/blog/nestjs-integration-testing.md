@@ -32,11 +32,11 @@ spec 파일이 30개면 컴파일만 5분 넘게 걸린다
 
 두 가지를 바꿨다
 
-- AppModule 컴파일은 프로세스당 딱 한 번
+- AppModule 컴파일은 spec 파일 하나에 한 번
 - 각 테스트는 트랜잭션으로 감싸고 끝나면 롤백
 
 ```ts
-// 파일 import 시점에 한 번만 실행되는 Promise
+// spec 파일마다 한 번 실행되는 Promise
 export const testAppModule: Promise<TestAppContext> = (async () => {
   // AppModule 컴파일 한 번
   // 테스트용 트랜잭션 헬퍼 초기화 한 번
@@ -46,11 +46,13 @@ beforeEach(() => TestTransaction.begin());   // savepoint 시작
 afterEach(() => TestTransaction.rollback()); // 롤백, DB 상태 원복
 ```
 
-Promise를 모듈 스코프에 선언해두면 이 파일을 import하는 모든 spec이 같은 인스턴스를 공유한다
+Promise를 모듈 스코프에 선언해두면 한 spec 파일 안에서는 `describe`가 여러 개여도 같은 인스턴스를 쓴다
 
-단, `--runInBand` 옵션이 필수다
+처음에는 모든 spec 파일이 하나를 공유하는 줄 알았는데 아니었다. Jest는 테스트 파일마다 모듈을 새로 불러와서, `--runInBand`로 한 프로세스에서 돌려도 파일마다 다시 만든다
 
-병렬 실행하면 워커마다 별도 프로세스라 Promise도 각자 만들어지고, 결국 AppModule을 워커 수만큼 다시 컴파일하게 된다
+그래서 컴파일 횟수를 더 줄이려면 관련 있는 테스트를 한 파일에 모아야 한다
+
+`--runInBand`는 다른 이유로 쓴다. 테스트 DB 하나에 여러 파일이 동시에 붙으면 서로 잠금에 걸릴 수 있어서 차례로 돌린다
 
 ## 트랜잭션 프록시가 하는 일
 
@@ -140,16 +142,18 @@ BullMQ 큐나 외부 API 클라이언트는 mock으로 대체하는데, 이 mock
 
 ```ts
 beforeEach(() => {
-  jest.clearAllMocks();
+  jest.clearAllMocks(); // 호출 기록만 지운다
   TestTransaction.begin();
 });
 ```
 
-`inferenceClientMock.extractMemories.mockResolvedValue(...)` 처럼 특정 테스트에서만 동작을 바꾸는 경우, clearAllMocks 이후 해당 테스트 안에서 다시 설정해야 한다
+`clearAllMocks()`는 몇 번 불렸는지 같은 기록만 지우고 `mockResolvedValue(...)`로 바꾼 동작은 남긴다
+
+한 테스트에서만 동작을 바꾸려면 `mockResolvedValueOnce(...)`를 쓴다. `resetAllMocks()`는 기본 동작까지 지워서 다시 설정해야 한다
 
 ## 삽질한 것
 
-- `--runInBand` 빼먹으면 싱글톤 공유가 깨지고 속도도 그대로 느려짐, 테스트 스크립트에 이 옵션이 있는지부터 확인
+- `--runInBand`를 빼먹으면 여러 파일이 테스트 DB 하나에 동시에 붙음, 테스트 스크립트에 이 옵션이 있는지부터 확인
 - 스키마 바꾸고 테스트 DB에 반영 안 함, 마이그레이션 도구로 테스트용 DB URL 지정해서 스키마 push 따로 해줘야 함
 - 트랜잭션 헬퍼 기본 timeout이 짧아서 디버거로 브레이크포인트 걸어두면 타임아웃으로 트랜잭션이 강제 종료됨, 옵션으로 timeout 값을 늘려야 디버깅 가능
-- `jest.clearAllMocks()` 빠뜨리면 이전 테스트의 mockResolvedValue가 다음 테스트까지 남아서 엉뚱한 데서 실패함
+- `jest.clearAllMocks()`만 믿으면 이전 테스트의 `mockResolvedValue`가 다음 테스트까지 남아서 엉뚱한 데서 실패함

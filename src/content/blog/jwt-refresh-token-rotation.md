@@ -153,10 +153,11 @@ private async invalidateSessionsFromToken(token: string, ignoreExpiration = fals
 
 ```typescript
 buildRefreshCookieOptions() {
+  const isProd = this.appConfig.nodeEnv === 'production'
   return {
     httpOnly: true, // JS 접근 차단
-    secure: this.appConfig.nodeEnv === 'production', // HTTPS만 전송
-    sameSite: 'none' as const, // Cross-site 허용
+    secure: isProd, // HTTPS만 전송
+    sameSite: isProd ? ('none' as const) : ('lax' as const), // 배포 환경에서만 Cross-site 허용
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: '/',
   }
@@ -178,17 +179,19 @@ buildRefreshCookieOptions() {
 | localStorage | 취약 (JS 직접 접근) | 안전 |
 | sessionStorage | 취약 (JS 직접 접근) | 안전 |
 | httpOnly Cookie | 안전 (JS 접근 불가) | 취약 |
-| 메모리 변수 | 안전 (페이지 벗어나면 소멸) | 안전 |
+| 메모리 변수 | 덜 취약 (저장돼 있지 않아 꺼내기 어려움) | 안전 |
 
 JARVIS는 Access Token을 메모리 변수에, Refresh Token을 httpOnly Cookie에 나눠서 저장한다
 
-Access Token은 XSS로 훔칠 수 없고 탭을 닫으면 사라진다
+Access Token은 저장된 곳이 없어서 XSS로 꺼내 가기 어렵고 탭을 닫으면 사라진다. 그래도 XSS가 나면 그 페이지에서 요청을 대신 보내는 것까지는 못 막는다
 
 TTL이 15분이라 새로고침 시 `/auth/refresh`로 다시 받으면 되니까 메모리에 둬도 불편할 게 별로 없다
 
-Refresh Token은 JS 접근 자체가 막혀 있고 SameSite 설정으로 CSRF까지 방어한다
+Refresh Token은 JS로 읽을 수 없다. 대신 배포 환경은 `SameSite=None`이라 이 설정으로는 CSRF를 막지 못한다
 
-localStorage에 Access Token을 저장하면 XSS 한 번으로 장기간 탈취가 가능해서, JARVIS PR #52에서 이 저장 방식을 제거했다
+다른 사이트가 `/auth/refresh`를 부르게 만들 수는 있어도 CORS 때문에 응답에 든 새 토큰은 못 읽는다. 더 막으려면 서버에서 `Origin` 헤더를 확인한다
+
+localStorage에 두면 XSS 한 번에 토큰이 그대로 새어 나가서, JARVIS는 이 방식을 쓰다가 없앴다
 
 ## 조심할 것
 
