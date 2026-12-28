@@ -1,6 +1,6 @@
 ---
 title: "JARVIS AI"
-description: "장기 기억을 가진 개인 AI 어시스턴트. 캘린더·루틴·대화를 기억해 묻기 전에 먼저 알려준다."
+description: "대화와 일정, 습관을 기억해 뒀다가 먼저 알려 주는 AI 비서"
 date: "2026-06-01"
 status: "paused"
 stack: ["NestJS", "Next.js", "Claude API", "Qdrant", "BullMQ", "PostgreSQL", "Redis", "FastAPI"]
@@ -40,7 +40,7 @@ phases:
     date: "2026.07"
   - id: "alert"
     name: "루틴 + 알림"
-    detail: "패턴 감지 + FCM 푸시"
+    detail: "반복되는 습관 찾기 + FCM 푸시"
     status: "done"
     date: "2026.07"
   - id: "ui"

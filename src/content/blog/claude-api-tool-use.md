@@ -7,9 +7,8 @@ qa_done: true
 rewritten: true
 ---
 
-## 왜 필요한가
+## 모델은 글만 쓸 수 있다
 
-LLM은 글만 쓸 수 있다
 캘린더를 열어보거나 DB를 조회하는 건 직접 못 한다
 
 대신 Tool Use를 쓰면 "이 함수를 실행해달라"고 서버에 부탁할 수 있다
@@ -17,13 +16,11 @@ LLM은 글만 쓸 수 있다
 
 JARVIS AI에서는 `get_free_slots` 툴로 캘린더 빈 시간을 조회하는 데 쓴다
 
-## 어떻게 동작하나
+## 모델을 두 번 부른다
 
-모델을 두 번 부른다
-
-Round 1에서 모델이 응답 대신 "이 함수 호출해줘"라고 요청한다
+첫 번째(Round 1)에는 모델이 답 대신 "이 함수를 불러 줘"라고 한다
 서버가 그 함수를 실행한다
-Round 2에서 실행 결과를 `tool_result`로 주입하면 모델이 최종 답변을 생성한다
+두 번째(Round 2)에 결과를 `tool_result`로 넣어 보내면 모델이 그걸 보고 답을 쓴다
 
 ### 어떤 함수가 있는지 알려준다
 
@@ -51,16 +48,13 @@ GET_FREE_SLOTS_TOOL: dict = {
 }
 ```
 
-description을 한국어로 쓴 건 Claude 한국어 응답 품질을 위해서다
-Round 2에서는 `tools = None`으로 넘겨서 재호출 시 툴 자체를 비활성화한다
-
 ### Round 1에서 tool_use 이벤트를 받는다
 
 Claude가 툴을 선택하면 `content_block_start`에서 `tool_use` 타입 블록이 시작된다
 input은 `input_json_delta`로 조각조각 오다가 `content_block_stop`에서 완성된다
 
 이때 `tool_use_id`도 같이 온다
-Round 2에서 결과를 돌려줄 때 반드시 이 id를 그대로 써야 Claude가 어느 호출에 대한 결과인지 매칭한다
+결과를 돌려줄 때 이 id를 그대로 넣어야 한다. Claude는 이걸 보고 어느 요청의 결과인지 안다
 
 ```python
 elif event_type == "content_block_stop":
@@ -100,7 +94,7 @@ for await (const chunk of this.inferenceClient.streamChat(basePayload)) {
 
 ### 서버가 함수를 실행한다
 
-`MessageService`가 tool_use 이름을 보고 적절한 서비스 함수를 호출한다
+`MessageService`가 함수 이름을 보고 맞는 서비스를 부른다
 지금은 `get_free_slots` 하나뿐이라 캘린더 서비스만 호출한다
 
 ```typescript
@@ -119,13 +113,12 @@ if (toolUseEvent) {
 }
 ```
 
-`slot_suggestion` 이벤트는 Claude가 보내는 게 아니라 NestJS가 슬롯 조회 후 직접 삽입한 커스텀 이벤트다
-SSE 스트림 중간에 섞여 있어서 Claude 응답처럼 보이기 쉬운데, 클라이언트(`useChat.ts`)에서 `type === 'slot_suggestion'`으로 따로 분기해서 처리한다
+`slot_suggestion`은 Claude가 보낸 게 아니다. NestJS가 빈 시간을 찾은 뒤 직접 끼워 넣은 이벤트다
+Claude의 답과 섞여서 오기 때문에 웹(`useChat.ts`)에서 `type`을 보고 따로 처리한다
 
 ### Round 2에 tool_result를 넣어 보낸다
 
 `tool_result` 블록으로 함수 실행 결과를 messages에 추가한다
-`tool_use_id`를 매칭시켜야 Claude가 어느 툴 호출에 대한 결과인지 알 수 있다
 
 ```python
 messages = [
@@ -164,12 +157,11 @@ def _build_round2_messages(base_messages, pending_tool_use, tool_results) -> lis
 
 Round 2에서는 `tools = None if is_round2 else [GET_FREE_SLOTS_TOOL]`로 툴을 꺼둔다
 
-## 삽질한 것
+## 막혔던 것
 
-tool_use_id가 일치하지 않으면 Claude가 오류 응답을 낸다
-`tool_result`의 `tool_use_id`가 `tool_use`의 `id`와 다르면 Claude가 인식을 못 하기 때문이다
-`pending_tool_use.id`를 `tool_results[0].tool_use_id`에 그대로 넘기면 해결된다
+`tool_use_id`가 다르면 API가 에러를 돌려준다
+Round 1에서 받은 id를 새로 만들지 말고 그대로 넘기면 된다
 
 Round 2에서 tools를 안 지우면 답 대신 함수를 또 부를 수 있다
 JARVIS는 두 번까지만 부르게 만들어서, 이러면 답이 비어 버린다
-`tools = None if is_round2 else [GET_FREE_SLOTS_TOOL]`로 명시적으로 꺼야 한다
+그래서 Round 2에서는 꼭 빼고 보낸다

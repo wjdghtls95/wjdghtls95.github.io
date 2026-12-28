@@ -9,7 +9,7 @@ TypeScript에서 객체 구조는 `interface`로도 적을 수 있고 `type`으�
 
 ## 둘이 뭔가
 
-`interface`는 객체의 형태(shape)를 선언하는 TypeScript 전용 문법이다. 컴파일 후 JS에는 남지 않는다
+`interface`는 객체가 어떻게 생겼는지 적는 문법이다. 컴파일하면 사라진다
 
 ```ts
 interface User {
@@ -36,7 +36,7 @@ type User = { id: string; email: string }   // 둘 다 동작
 
 객체 구조를 정의할 때 기본값은 `interface`다
 
-확장이 필요할 때 `extends`를 쓸 수 있다. `type`도 교차 타입(`&`)으로 같은 구조를 만들 수 있지만, `extends`가 확장 관계를 더 명시적으로 표현한다:
+다른 타입에 필드를 더 붙일 때는 `extends`를 쓴다. `type`도 `&`로 할 수 있지만 `extends`가 읽기 쉽다:
 
 ```ts
 // interface extends — 확장 관계가 명확
@@ -113,12 +113,12 @@ NestJS 프로젝트 기준으로 `interfaces/` 폴더에는 `interface`로 정�
 
 예시: [`token-pair.interface.ts`](https://github.com/wjdghtls95/nestjs-boilerplate/blob/830ea9a/src/auth/interfaces/token-pair.interface.ts)
 
-## 알아두면 좋은 것
+## 같은 이름으로 두 번 쓰면
 
-TypeScript는 구조적 타이핑(Structural Typing)이다. `interface`와 `type` 모두 같은 구조면 서로 호환된다
+TypeScript는 이름이 아니라 모양을 본다. `interface`든 `type`이든 모양이 같으면 서로 바꿔 쓸 수 있다
 
 선언 병합은 조심해야 한다. 라이브러리 타입을 확장할 때는 편하지만, 실수로 같은 이름의 `interface`가 두 곳에 선언되면 자동으로 합쳐진다. 이게 싫다면 `type`을 쓰면 중복 선언 자체가 에러가 된다
 
 ---
 
-`enum`과 `as const`도 자주 헷갈리는데, 이건 다음 글에 적었다
+`enum`과 `as const`도 자주 헷갈리는데, [따로 적었다](/blog/typescript-enum-vs-as-const)

@@ -21,16 +21,15 @@ OAuth 2.0을 쓰면 둘 다 안 해도 된다
 
 비밀번호는 JARVIS 서버를 거치지 않는다
 
-## 자주 나오는 말
+## 이름부터
 
-- Authorization Code Flow: 브라우저 리다이렉트 기반 OAuth 흐름, 코드를 토큰으로 교환
-- Authorization Code: 일회용 짧은 수명의 코드, Google 인증 후 callback URL로 전달
-- scope: 요청하는 권한 범위 (`email`, `profile`, `calendar`)
-- Sensitive Scope: Google 심사가 필요한 민감한 권한, calendar 읽기/쓰기 포함
-- `accessType: 'offline'`: Refresh Token 포함 요청, Calendar 백그라운드 접근에 필요
-- `prompt: 'consent'`: 매번 권한 동의 화면 표시, Refresh Token이 항상 포함되도록 강제
+- Authorization Code: 로그인하고 나면 Google이 주는 일회용 코드. 이걸 토큰으로 바꾼다
+- scope: 어떤 권한을 달라고 할지 (`email`, `profile`, `calendar`)
+- Sensitive Scope: Google 심사를 받아야 쓸 수 있는 권한. 캘린더가 여기 들어간다
+- `accessType: 'offline'`: Refresh Token도 달라는 뜻. 사용자가 없을 때도 캘린더를 보려면 필요하다
+- `prompt: 'consent'`: 로그인할 때마다 동의 화면을 띄운다. 그래야 Refresh Token이 매번 온다
 
-## 어떻게 동작하나
+## 버튼을 누르면
 
 전체 흐름은 이렇다
 
@@ -42,7 +41,7 @@ OAuth 2.0을 쓰면 둘 다 안 해도 된다
 6. JARVIS가 profile로 유저를 찾거나 생성하고, 자체 JWT 토큰 페어를 발급
 7. 브라우저는 발급받은 Access Token으로 `/auth/me`를 호출해 로그인을 완료
 
-## JARVIS에서 실제로 어떻게 썼나
+## JARVIS 코드로 보기
 
 ### scope는 Strategy에, accessType은 Guard에 넣는다
 
@@ -110,7 +109,7 @@ export class GoogleAuthGuard extends AuthGuard('google') {
 }
 ```
 
-JARVIS에는 이 둘을 Strategy의 `super({...})`에 `as any`로 넣어 뒀었다. 에러는 안 나는데 Google로 가는 주소를 찍어 보면 `access_type`과 `prompt`가 빠져 있다
+JARVIS 코드에는 아직 이 둘이 Strategy의 `super({...})` 안에 `as any`로 들어 있다. 에러는 안 나는데 Google로 가는 주소를 찍어 보면 `access_type`과 `prompt`가 빠져 있다. 위처럼 Guard로 옮겨야 한다
 
 `passport-google-oauth20`은 이 값을 생성자가 아니라 `authenticate()`를 부를 때 받은 옵션에서만 읽는다
 
@@ -184,9 +183,9 @@ JARVIS는 공개 배포 전에 이 Sensitive Scope 심사를 따로 신청해야
 
 ## 조심할 것
 
-- `accessType: 'offline'` + `prompt: 'consent'`는 항상 쌍으로 써야 한다, 하나라도 빠지면 첫 로그인에만 RT가 오고 재로그인부터는 미포함되어 Calendar 백그라운드 접근이 끊긴다
-- 타입 에러를 `as any`로 넘기기 전에 그 값이 정말 쓰이는지 본다, 생성자에 넣은 `accessType`은 조용히 무시된다
-- `profile.emails?.[0]?.value`는 optional chaining이 필수다, 일부 Google 계정은 이메일이 없을 수 있다
-- 콜백 URL 도메인이 Google Cloud Console의 `Authorized redirect URIs`와 정확히 일치해야 한다, 다르면 `redirect_uri_mismatch` 에러가 난다
+- `accessType: 'offline'`과 `prompt: 'consent'`는 같이 쓴다. `accessType`이 없으면 Refresh Token이 안 오고, `prompt`가 없으면 처음 로그인할 때만 온다
+- 타입 에러를 `as any`로 넘기기 전에 그 값이 정말 쓰이는지 본다
+- 이메일이 안 올 수도 있으니 `profile.emails?.[0]?.value`로 읽는다
+- 콜백 주소는 Google Cloud Console의 `Authorized redirect URIs`에 적은 것과 똑같아야 한다. 다르면 `redirect_uri_mismatch` 에러가 난다
 - 로컬 개발환경의 `http://localhost` 콜백 URL도 Google Console에 별도로 등록해야 동작한다
 

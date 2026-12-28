@@ -9,7 +9,7 @@ project: "jarvis"
 phase: "alert"
 ---
 
-## 왜 필요한가
+## 앱이 꺼져 있어도 알림이 오려면
 
 서버가 앱과 계속 연결을 유지하면 배터리를 많이 쓰고, iOS에서는 애초에 막혀있다
 
@@ -19,23 +19,22 @@ Android는 FCM, iOS는 APNs
 
 FCM(Firebase Cloud Messaging)은 이 둘에 같은 방법으로 보낼 수 있게 해주는 Google 서비스다
 
-Android는 FCM이 직접 처리하고 iOS는 FCM이 APNs로 다시 브릿지한다
+Android는 FCM이 바로 보내고, iOS는 FCM이 APNs에 넘겨서 보낸다
 
 자주 나오는 말은 이 정도
 
-- FCM: Google의 푸시 알림 인프라, Android 직접 처리 iOS는 APNs 브릿지
-- APNs: Apple의 푸시 알림 인프라, iOS/macOS 전용
-- Device Token: 기기마다 FCM이 발급하는 고유 식별자, 앱 설치 + 권한 허용 시 발급되고 재설치하면 바뀜
-- firebase-admin: 서버 사이드 Firebase SDK, 서비스 계정 JSON으로 인증
-- Silent Push: 화면에 안 보이는 푸시, 백그라운드 데이터 동기화용
+- APNs: Apple의 푸시 알림 서비스
+- Device Token: 어느 기기로 보낼지 알려 주는 값. 앱을 다시 깔면 바뀐다
+- firebase-admin: 서버에서 쓰는 Firebase SDK
+- Silent Push: 화면에 안 뜨는 푸시. 앱이 뒤에서 데이터를 받아 올 때 쓴다
 
-## 어떻게 동작하나
+## 서버에서 폰까지
 
 앱이 실행되면 Device Token을 발급받아 서버에 등록한다 (`POST /devices`)
 
-서버는 이 토큰을 platform 정보와 함께 DB에 저장해둔다
+서버는 토큰과 함께 iOS인지 Android인지도 저장해 둔다
 
-알림을 보낼 시점이 되면 (JARVIS에서는 BullMQ Delayed Job이 그 시점을 잡는다) 서버가 FCM에 `send(token, platform, payload)`를 호출한다
+보낼 시간이 되면 서버가 FCM에 `send(token, platform, payload)`를 호출한다
 
 여기서 갈라진다
 
@@ -43,9 +42,9 @@ iOS 토큰이면 FCM이 APNs로 넘겨서 기기에 전달되고, Android/Web �
 
 토큰이 만료됐으면 FCM이 `messaging/registration-token-not-registered` 에러를 돌려주고, 서버는 이걸 받아서 해당 기기를 비활성화한다
 
-## JARVIS에서 실제로 어떻게 썼나
+## JARVIS 코드로 보기
 
-### send 메서드 하나로 플랫폼 분기 흡수하기
+### 보내는 쪽은 `send()`만 부른다
 
 ```typescript
 @Injectable()
@@ -66,7 +65,7 @@ export class FirebaseService {
         await this.deviceRepository.deactivateByToken(token);
         return;  // throw하지 않음 — 다른 기기에 계속 발송
       }
-      throw err;  // 네트워크 에러 등 → BullMQ retry
+      throw err;  // 네트워크 에러 등은 부른 쪽에서 처리
     }
   }
 }
@@ -74,11 +73,11 @@ export class FirebaseService {
 
 코드에서 볼 건 두 가지다
 
-`getMessaging().send()`가 던지는 에러 중 만료된 토큰 에러만 따로 걸러서 조용히 넘기고, 나머지는 그대로 throw해서 BullMQ가 재시도하게 둔다
+토큰이 만료됐다는 에러만 걸러서 기기를 끄고 넘어간다. 나머지 에러는 그대로 던져서 부른 쪽이 정하게 한다
 
 한 기기 토큰이 죽었다고 다른 기기 발송까지 막을 이유는 없다
 
-### iOS와 Android가 요구하는 payload 구조가 다르다
+### iOS와 Android는 보내는 모양이 다르다
 
 ```typescript
 private buildMessage(token: string, platform: Platform, payload: FcmPayload): Message {
@@ -101,7 +100,12 @@ private buildMessage(token: string, platform: Platform, payload: FcmPayload): Me
     };
   }
 
-  // Android / Web — FCM data payload
+  if (platform === Platform.WEB) {
+    // notification까지 넣으면 브라우저에 알림이 두 번 뜬다
+    return { token, data: { title: payload.title, body: payload.body } };
+  }
+
+  // Android
   return {
     token,
     notification: {
@@ -116,7 +120,9 @@ private buildMessage(token: string, platform: Platform, payload: FcmPayload): Me
 }
 ```
 
-다른 곳은 세 군데. 이 코드는 iOS의 Silent만 처리했고 Android는 아직 일반 알림으로 나간다
+다른 곳은 세 군데다. 이 코드는 iOS에서만 Silent를 따로 처리한다. Android는 아직 일반 알림으로 나간다
+
+JARVIS에 있는 코드는 Silent여도 `alert`를 같이 보낸다. 그러면 화면에 뜰 수 있어서 위 코드에서는 뺐다
 
 | | iOS | Android |
 |--|-----|---------|
@@ -141,7 +147,7 @@ private isExpiredTokenError(err: unknown): boolean {
 }
 ```
 
-에러 코드는 `err.code`로 읽는다. JARVIS는 안쪽에 있는 `errorInfo.code`를 읽고 있었는데 이 방법은 SDK 버전이 오르면 깨진다
+에러 코드는 `err.code`로 읽는다. JARVIS 코드는 아직 안쪽에 있는 `errorInfo.code`를 읽는다. 지금 쓰는 v14에서는 동작하지 않아서 이렇게 고쳐야 한다
 
 ```typescript
 // ❌ SDK 내부 필드라 v14에서는 undefined
@@ -153,12 +159,12 @@ err.code === 'messaging/registration-token-not-registered'
 
 만료된 토큰이면 `deactivateByToken()`으로 DB에서 비활성화하고 return
 
-throw하면 BullMQ가 같은 job을 재시도하고, 토큰은 그대로 만료 상태라 `attempts`를 다 쓸 때까지 실패만 반복한다
+여기서 예외를 던지면 다시 보내 봐야 똑같이 실패한다
 
 ### 여러 기기에 동시 발송하기
 
 ```typescript
-// alert-dispatch.processor.ts — 여러 기기에 동시 발송
+// alert-poll.processor.ts
 await Promise.all(
   devices.map((device) =>
     this.firebaseService.send(device.token, device.platform, {
@@ -169,9 +175,9 @@ await Promise.all(
 );
 ```
 
-`Promise.all`로 모든 기기에 병렬 발송하는데, 개별 기기의 토큰 만료는 이미 `send()` 내부에서 삼켜지기 때문에 한 기기가 실패해도 전체가 reject되지 않는다
+`Promise.all`로 모든 기기에 한꺼번에 보낸다. 토큰이 만료된 기기는 `send()` 안에서 처리하고 넘어가서 다른 기기에 영향이 없다
 
-fcm payload 인터페이스는 단순하다
+보낼 내용은 이게 전부다
 
 ```typescript
 export interface FcmPayload {
@@ -181,21 +187,17 @@ export interface FcmPayload {
 }
 ```
 
-## 삽질한 것
+## 막히기 쉬운 것
 
 `errorInfo.code`를 읽던 코드는 SDK v14에서 조용히 멈춘다
 
 `errorInfo`가 없어져서 만료된 토큰을 알아보지 못하고, 에러도 따로 나지 않는다. 공개된 필드인 `err.code`를 써야 한다
 
-`deactivateByToken()` 다음에 return을 빼먹으면 문제가 더 커진다
-
-throw하면 BullMQ가 재시도하고, 재시도해도 토큰은 여전히 만료 상태니까 같은 실패가 반복된다
-
 iOS 알림이 안 온다면 코드보다 먼저 Firebase 콘솔의 APNs 인증 키(.p8) 등록부터 확인하는 게 낫다
 
 `Promise.all`은 기기 하나에서 예외가 나면 바로 실패로 끝난다. 이미 시작한 나머지 발송은 멈추지 않는다
 
-그래서 잡이 재시도되면 알림을 이미 받은 기기에도 한 번 더 간다. `allSettled`로 결과를 모아서 실패한 기기에만 다시 보내는 쪽이 안전하다
+JARVIS는 하나라도 실패하면 알림 전체를 실패로 적는다. 나머지 기기에는 알림이 갔는데도 그렇다. `allSettled`로 기기마다 결과를 따로 보는 게 맞다
 
 기기를 언제 등록하는지도 봐야 한다
 

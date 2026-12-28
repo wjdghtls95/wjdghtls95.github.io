@@ -2,7 +2,7 @@ import type { Metadata, Site, Socials } from "@types";
 
 export const SITE: Site = {
   TITLE: "Dev Archive",
-  DESCRIPTION: "백엔드 개발자가 만들다 막힌 것, 공부한 것을 적어 두는 블로그",
+  DESCRIPTION: "백엔드 개발자가 만들다가 막힌 일과 푼 방법을 적는 블로그",
   EMAIL: "wjdghtls11@gmail.com",
   NUM_POSTS_ON_HOMEPAGE: 5,
   NUM_PROJECTS_ON_HOMEPAGE: 4,
@@ -10,7 +10,7 @@ export const SITE: Site = {
 
 export const HOME: Metadata = {
   TITLE: "필요한 걸 직접 만드는 백엔드 개발자",
-  DESCRIPTION: "백엔드 개발자가 만들다 막힌 것, 공부한 것을 적어 두는 블로그",
+  DESCRIPTION: "백엔드 개발자가 만들다가 막힌 일과 푼 방법을 적는 블로그",
 };
 
 // 홈 소개에 거는 대표 글. id 는 src/content/blog 의 파일 이름
@@ -31,7 +31,7 @@ export const HIGHLIGHTS = [
     id: "rate-limiting",
     problem: "서버가 하필 그때 죽으면 사용자가 영영 차단된다",
     solution:
-      "Redis 명령 두 개 사이에서 생기는 문제입니다. 테스트로 찾고 순서를 바꿔서 막았습니다.",
+      "Redis 명령 두 개 사이에서 생기는 문제입니다. 처음 올린 코드가 그랬고, 명령 순서를 바꿔서 고쳤습니다.",
   },
 ];
 

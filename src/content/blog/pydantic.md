@@ -7,11 +7,11 @@ qa_done: true
 rewritten: true
 ---
 
-Python은 동적 타입 언어라서 dict를 그대로 쓰면 `KeyError`나 타입 오류가 런타임에야 터진다
+Python에서 dict를 그대로 쓰면 키가 없거나 타입이 틀려도 실행해 봐야 안다
 `TypedDict`는 타입 힌트만 줄 뿐 실제 값을 검증해주지는 않는다
 
 그래서 Pydantic을 쓴다
-스키마를 선언하면 런타임에 검증하고, 직렬화까지 자동으로 해준다
+어떤 값이 와야 하는지 적어 두면 들어올 때 검사해 주고, 내보낼 때 JSON으로도 바꿔 준다
 FastAPI에서는 스키마만 적어두면 요청과 응답을 알아서 검증한다
 
 ## 요청이 검증되는 흐름
@@ -77,7 +77,7 @@ class MemorySearchRequest(BaseModel):
 
 빈 문자열이나 범위 밖의 `top_k`는 핸들러에 닿기 전에 걸러진다
 
-## field_validator로 커스텀 검증
+## 직접 검사하기
 
 타입과 범위로 표현이 안 되는 규칙은 `@field_validator`로 직접 쓴다
 `memory_id`가 UUID 형식인지 확인하는 예시다
@@ -134,7 +134,7 @@ class Settings(BaseSettings):
 ```
 
 `BaseSettings`는 환경변수를 타입에 맞게 변환해준다 (str → int, str → float)
-필수 값이 빠져 있으면 서버가 뜨는 시점에 바로 실패하니, 런타임 중간에 터지는 것보다 훨씬 빨리 알 수 있다
+꼭 있어야 하는 값이 빠지면 서버가 아예 안 뜬다. 돌다가 중간에 터지는 것보다 훨씬 빨리 알 수 있다
 설정 객체는 `lru_cache`로 싱글턴으로 쓴다
 
 ## NestJS와 FastAPI 사이의 케이스 변환
@@ -157,7 +157,7 @@ body: JSON.stringify({
 
 ## 조심할 것
 
-- `@field_validator`는 반드시 `return v`를 해야 한다, 안 하면 필드가 `None`이 된다
-- Pydantic v2에서 `dict()`는 deprecated라서 `model_dump()`를 쓴다
-- `lru_cache`와 `pydantic-settings`를 같이 쓰면 테스트에서 설정을 바꿀 때 `get_settings.cache_clear()`가 필요하다
-- `str | None`이라고만 쓰고 `= None`을 빼면 required 필드로 처리된다
+- `@field_validator`에서 `return v`를 빼먹으면 값이 `None`이 된다
+- Pydantic v2에서는 `dict()` 대신 `model_dump()`를 쓴다
+- 설정을 `lru_cache`로 묶어 뒀다면 테스트에서 바꿀 때 `get_settings.cache_clear()`를 부른다
+- `str | None`만 쓰고 `= None`을 빼면 꼭 보내야 하는 값이 된다

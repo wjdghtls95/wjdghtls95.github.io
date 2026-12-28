@@ -1,6 +1,6 @@
 ---
 title: "같은 함수를 타입마다 만들고 있다면, 제네릭"
-description: "기본 문법부터 extends로 제한하는 법, Repository에 쓰는 예까지"
+description: "string용, number용 함수를 하나로 합치는 방법. extends로 제한하기와 Repository 예시까지"
 date: "2026-07-28"
 tags: ["TypeScript"]
 study: "학습/TypeScript/generics.md"
@@ -39,7 +39,7 @@ function swap<T, U>(a: T, b: U): [U, T] {
 }
 ```
 
-반환 타입을 `T`로 고정하면 `any`와 달리 호출 시 타입 정보가 보존된다
+`any`로 하면 타입이 사라지는데 `T`로 하면 그대로 남는다
 
 ## 인터페이스/타입 제네릭
 
@@ -58,7 +58,7 @@ type UserPage = PaginatedResult<User>;
 type ConversationPage = PaginatedResult<Conversation>;
 ```
 
-API 응답, 이벤트 페이로드처럼 반복되는 래퍼 구조에 자주 쓰인다
+API 응답처럼 겉모양이 똑같은 데 자주 쓴다
 
 ## 클래스 제네릭
 
@@ -82,11 +82,11 @@ numStack.push(1);
 const val = numStack.pop(); // number | undefined
 ```
 
-타입 파라미터는 클래스 전체에서 사용할 수 있다. 컨테이너나 서비스 클래스를 타입 안전하게 만들 때 자주 쓰는 구조다
+여기서 적은 `T`는 클래스 안 어디서든 쓸 수 있다
 
 ## 타입 제약 (extends)
 
-T를 완전히 열어두면 `item.id` 같은 속성 접근이 불가능하다. `extends`로 T가 만족해야 할 조건을 지정한다
+T가 뭔지 모르면 `item.id`를 쓸 수 없다. `extends`로 `id`가 있어야 한다고 적어 주면 된다
 
 ```ts
 // ✅ T는 반드시 { id: string }을 가져야 함
@@ -110,7 +110,7 @@ getProperty(user, 'email'); // ✅ string
 getProperty(user, 'xyz');   // ❌ 컴파일 에러 — 'xyz'는 User의 키가 아님
 ```
 
-`K extends keyof T` 패턴은 TypeScript 내장 유틸리티 타입인 `Pick`에서도 같은 방식으로 쓰인다
+TypeScript에 들어 있는 `Pick`도 `K extends keyof T`를 쓴다
 
 ```ts
 // Pick 내부 구현
@@ -120,7 +120,7 @@ type Pick<T, K extends keyof T> = { [P in K]: T[P]; };
 conversationHistory: Pick<Message, 'role' | 'content'>[];
 ```
 
-## 기본값 (Default Type Parameter)
+## 기본값
 
 T에 기본 타입을 지정할 수 있다
 
@@ -137,7 +137,7 @@ const userRepo: Repository<User> = ...; // Repository<User>
 
 ## Repository에 써보면
 
-도메인별로 같은 CRUD 구조를 반복하지 않기 위해 제네릭 추상 클래스를 쓴다
+Repository마다 똑같은 CRUD를 다시 적기 싫을 때 쓸 수 있다
 
 ```ts
 // ✅ 제네릭 기반 추상 Repository
@@ -182,18 +182,13 @@ function combine<A, B, C, D>(a: A, b: B, c: C, d: D): [A, B, C, D] { ... }
 ```
 
 ## 조심할 것
+
+`T`를 받아 놓고 안에서 `as any`를 쓰면 타입 검사가 꺼진다
+
 ```ts
-// ❌ T extends any — 모든 타입이 any를 extends하므로 제약이 없는 것과 동일, 코드 스멜
-// 더 큰 문제: 이 안에서 as any를 쓰면 T의 타입 보호가 완전히 무너짐
-function wrap<T extends any>(val: T): void {
-(val as any).doesNotExist(); // 컴파일러 통과, 런타임 에러 가능
+function wrap<T>(val: T): void {
+  (val as any).doesNotExist(); // 컴파일은 되는데 실행하면 에러
 }
-
-// ✅ T extends unknown — 제약 없음을 안전하게 표현, 직접 조작 불가
-function wrap<T extends unknown>(val: T): void {
-// unknown이므로 타입 좁히기 없이 val 조작 불가 → 실수 방지
-}
-
-// ✅ 제약이 없을 땐 그냥 T
-function wrap<T>(val: T): void { ... }
 ```
+
+`<T extends any>`나 `<T extends unknown>`은 그냥 `<T>`와 같다. 제한할 게 없으면 `<T>`로 쓰면 된다

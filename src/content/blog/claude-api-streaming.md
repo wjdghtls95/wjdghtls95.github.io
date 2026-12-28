@@ -40,19 +40,19 @@ event: message_delta
 data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":20}}
 ```
 
-이벤트는 크게 세 층으로 나뉜다
+이벤트는 크게 세 종류다
 
-- `message_start` / `message_delta`: 메시지 메타데이터, 토큰 사용량 포함
+- `message_start` / `message_delta`: 메시지 정보. 토큰을 얼마나 썼는지도 들어 있다
 - `content_block_start` / `content_block_stop`: 블록 하나의 시작과 끝
-- `content_block_delta`: 블록 내용의 증분, 텍스트는 `text_delta`, Tool Use는 `input_json_delta`
+- `content_block_delta`: 블록에 새로 붙는 내용. 글이면 `text_delta`, Tool Use면 `input_json_delta`
 
 텍스트와 Tool Use는 같은 이벤트로 오고 delta 타입만 다르다
 
 ## FastAPI에서 이벤트를 다시 포장하는 이유
 
-SDK가 주는 이벤트를 그대로 흘려보내도 되지만, JARVIS는 FastAPI 레이어에서 한 번 더 손을 댄다
+SDK가 주는 이벤트를 그대로 넘겨도 되지만, JARVIS는 FastAPI에서 한 번 바꿔서 보낸다
 
-내부적으로는 `text_delta`와 `tool_use` 두 종류로만 단순화해서 다시 yield한다
+종류를 `text_delta`와 `tool_use` 두 개로 줄여서 내보낸다
 
 ```python
 async with claude.messages.stream(**kwargs) as stream:
@@ -91,7 +91,7 @@ Tool Use의 input은 `input_json_delta`로 조각조각 나눠서 온다
 
 ## NestJS를 지나 브라우저까지
 
-여기서부터는 NestJS가 이 SSE 프레임을 그대로 릴레이해서 브라우저에 전달하는데, 그 부분은 이전 글에서 다뤘다
+그다음에는 NestJS가 받아서 브라우저로 그대로 넘긴다. 이 부분은 [NestJS SSE 글](/blog/sse-server-sent-events)에 적었다
 
 여기서는 브라우저가 스트림을 받는 부분만 본다
 
@@ -105,8 +105,8 @@ evtSource.onmessage = (event) => { console.log(event.data) }
 
 JARVIS는 이걸 안 쓰고 `fetch` + `ReadableStream` 조합을 쓴다
 
-- `EventSource`는 GET 요청만 가능, 메시지 전송은 POST라 애초에 안 맞음
-- `EventSource`는 커스텀 헤더를 못 붙임, JWT를 `Authorization` 헤더로 보내야 하는데 방법이 없음
+- `EventSource`는 GET만 된다. 메시지는 POST로 보내야 한다
+- 헤더를 마음대로 못 붙인다. JWT를 `Authorization` 헤더에 넣을 수가 없다
 
 ```typescript
 ✅ JARVIS 실제 방식 — fetch + ReadableStream
@@ -138,9 +138,9 @@ while (!isDone) {
 
 `EventSource`가 편한 이유는 재연결이나 파싱을 브라우저가 대신 해주기 때문인데, POST와 커스텀 헤더가 막히는 순간 쓸 이유가 없어진다
 
-## 조심할 것
+## 정리하면
 
-- Tool Use의 `input_json_delta`는 완성된 JSON이 아니다, `content_block_stop` 전까지는 문자열로만 누적하고 파싱을 미뤄야 한다
-- `text_delta`와 `input_json_delta`는 같은 `content_block_delta` 이벤트 타입 안에 있다, `is_tool_block` 플래그로 분기하지 않으면 텍스트와 Tool 입력이 섞인다
-- `EventSource`는 GET + 헤더 제한 때문에 인증이 필요한 스트리밍 API에는 애초에 못 쓴다, `fetch` + `ReadableStream`으로 직접 파싱해야 한다
+- `input_json_delta`는 덜 온 JSON이다. `content_block_stop`이 올 때까지 문자열로 이어 붙이기만 한다
+- 글과 Tool 입력이 같은 `content_block_delta`로 온다. 지금 어느 블록인지 표시해 두지 않으면 둘이 섞인다
+- POST나 인증 헤더가 필요하면 `EventSource` 대신 `fetch`로 받아서 직접 읽는다
 

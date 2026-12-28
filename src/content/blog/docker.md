@@ -16,11 +16,11 @@ JARVIS 서버도 Dockerfile을 써서 Railway에 올렸다
 
 ## 용어부터 정리
 
-- **이미지**: 실행 가능한 파일시스템 스냅샷, 레이어가 쌓인 읽기 전용 템플릿
-- **컨테이너**: 이미지를 실행한 인스턴스, 프로세스처럼 시작하고 종료된다
-- **레이어**: `RUN`, `COPY` 같은 명령어 하나마다 생기는 단위, 변경이 없으면 캐시를 재사용한다
-- **Multi-stage Build**: 빌드용 이미지와 실행용 이미지를 나눠서 빌드 도구가 최종 이미지에 안 남게 하는 방식
-- **`.dockerignore`**: 빌드 컨텍스트에서 제외할 파일 목록
+- **이미지**: 실행에 필요한 파일을 다 담아 둔 것. 바꿀 수 없다
+- **컨테이너**: 이미지를 실행한 것. 프로세스처럼 켜고 끈다
+- **레이어**: `RUN`, `COPY` 한 줄마다 하나씩 쌓인다. 안 바뀐 줄은 전에 만든 걸 다시 쓴다
+- **Multi-stage Build**: 빌드할 때와 실행할 때 이미지를 나눈다. 빌드 도구가 마지막 이미지에 안 남는다
+- **`.dockerignore`**: Docker에 안 넘길 파일 목록
 
 ## JARVIS AI의 Dockerfile
 
@@ -39,7 +39,7 @@ RUN pnpm --filter server build
 CMD ["sh", "-c", "pnpm --filter server exec prisma migrate deploy && node apps/server/dist/src/main"]
 ```
 
-짧지만 그냥 넣은 줄은 없다
+짧은데 한 줄씩 다 이유가 있다
 
 ### `--ignore-scripts`
 
@@ -53,7 +53,7 @@ RUN pnpm install --frozen-lockfile --ignore-scripts
 `--ignore-scripts`를 주면 `prepare`, `postinstall` 같은 lifecycle 스크립트가 전부 건너뛰어진다
 대신 `prisma generate`도 자동 실행이 안 되니까 다음 줄에서 따로 돌려야 한다
 
-`--frozen-lockfile`은 lockfile과 `package.json`이 어긋나면 에러를 내서 CI/CD에서 의존성 일관성을 지켜준다
+`--frozen-lockfile`을 주면 lockfile과 `package.json`이 안 맞을 때 에러가 난다. 모르는 사이에 다른 버전이 깔리는 걸 막아 준다
 
 ### 더미 `DATABASE_URL`
 
@@ -62,7 +62,7 @@ RUN DATABASE_URL="postgresql://x:x@localhost:5432/x" pnpm --filter server exec p
 ```
 
 `prisma.config.ts`가 로드될 때 `DATABASE_URL` 환경 변수를 검증한다
-그런데 빌드 단계에는 실제 DB가 없다
+근데 빌드 단계에는 실제 DB가 없다
 
 `prisma generate`는 DB에 연결하지 않고 Prisma Client의 타입 코드만 만든다
 그래서 형식만 올바른 가짜 URL을 넣어주면 통과한다
@@ -75,9 +75,9 @@ CMD ["sh", "-c", "pnpm --filter server exec prisma migrate deploy && node apps/s
 
 컨테이너가 시작될 때마다 아직 적용 안 된 마이그레이션을 자동으로 적용한다
 `&&`로 이어놨기 때문에 migrate가 실패하면 서버는 아예 뜨지 않는다
-스키마가 안 맞는 상태로 서버가 돌아가는 것보다 시작 단계에서 멈추는 게 낫다
+DB와 코드가 안 맞는 채로 돌아가는 것보다 아예 안 뜨는 게 낫다
 
-`sh -c`를 쓴 이유는 `&&` 같은 쉘 체이닝을 CMD 하나로 실행하기 위해서다
+`&&`로 두 명령을 이으려고 `sh -c`를 썼다
 
 ### EXPOSE를 일부러 안 쓴다
 
@@ -101,12 +101,12 @@ dist/
 
 `COPY . .`을 할 때 이 목록은 빠진다
 `node_modules/`는 로컬에서 설치한 걸 가져오는 대신 Docker 안에서 새로 설치하게 만들고, `.env`는 시크릿이 이미지에 박히는 걸 막는다
-이게 없으면 `node_modules/`까지 빌드 컨텍스트에 실려서 빌드 시간이 크게 늘어난다
+이게 없으면 `node_modules/`까지 통째로 넘어가서 빌드가 많이 느려진다
 
-## Single-stage vs Multi-stage
+## 이미지를 나누지 않은 이유
 
 위 Dockerfile은 단일 스테이지다
-표준 패턴인 Multi-stage는 이렇게 생겼다
+많이 쓰는 Multi-stage는 이렇게 생겼다
 
 ```dockerfile
 # Stage 1: 빌드
@@ -130,20 +130,20 @@ CMD ["node", "dist/main"]
 실행 이미지에는 빌드 결과물만 들어가니까 devDependency와 빌드 도구가 빠져서 이미지가 훨씬 가벼워진다
 
 그런데도 JARVIS는 단일 스테이지를 쓴다
-모노레포라서 workspace 패키지들 사이의 의존성이 얽혀 있고, Multi-stage로 쪼개면 어떤 걸 복사해야 하는지 관리가 복잡해지기 때문이다
+모노레포라서 패키지끼리 서로 쓴다. 나누면 뭘 복사해야 하는지 일일이 챙겨야 한다
 
 | | Single-stage | Multi-stage |
 |---|---|---|
 | 이미지 크기 | 큼 (devDeps, 빌드 도구 포함) | 작음 |
 | Dockerfile 복잡도 | 낮음 | 모노레포에서는 높음 |
-| 적합한 상황 | 모노레포, 빠른 초기 배포 | 단일 패키지, 이미지 크기가 중요할 때 |
+| 언제 쓰나 | 모노레포, 일단 빨리 올릴 때 | 패키지가 하나일 때, 이미지가 작아야 할 때 |
 
 단일 스테이지는 쉽고 디버깅하기 편한 대신 이미지가 무겁다
 이미지 크기나 pull 시간이 문제가 되면 그때 Multi-stage로 옮기려고 한다
 
 ## 배포할 때 걸리는 것들
 
-- **`EXPOSE` + Railway**: 포트가 고정돼서 `PORT` 환경 변수가 무시되고 502가 난다
-- **`--ignore-scripts` 뒤 `prisma generate`**: lifecycle이 스킵되니 별도로 실행하지 않으면 Prisma Client가 없다
-- **alpine 호환성**: 일부 native addon은 alpine의 musl libc 환경에서 빌드가 실패한다, 그럴 땐 debian 기반인 `node:22`를 쓴다
-- **`.dockerignore` 누락**: `node_modules/`가 빌드 컨텍스트에 들어가서 빌드 시간이 급증한다
+- Railway에서 `EXPOSE`를 쓰면 포트가 고정돼서 502가 날 수 있다
+- `--ignore-scripts`를 쓰면 `prisma generate`를 따로 실행해야 한다
+- alpine에서는 일부 네이티브 패키지가 설치되지 않는다. 그럴 때는 `node:22`를 쓴다
+- `.dockerignore`를 빼먹으면 빌드가 느려지고 `.env`가 이미지에 들어갈 수 있다

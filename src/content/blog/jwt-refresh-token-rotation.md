@@ -9,30 +9,28 @@ project: "jarvis"
 phase: "auth"
 ---
 
-Access Token은 한 번 발급하면 서버가 따로 기억하지 않는다 (stateless)
+Access Token은 한 번 주고 나면 서버가 따로 기억하지 않는다
 
 그래서 누가 훔쳐가도 만료될 때까지는 막을 방법이 없다
 
 보통 TTL을 15분처럼 짧게 잡고, 만료되면 Refresh Token으로 다시 발급받는다
 
-그런데 Refresh Token도 훔쳐갈 수 있다
+근데 Refresh Token도 훔쳐갈 수 있다
 
 그래서 쓰는 게 Rotation이다
 
-갱신할 때마다 새 Refresh Token을 발급하고 구 토큰은 즉시 무효화한다
+쓸 때마다 새 Refresh Token을 주고 쓰던 토큰은 바로 지운다
 
-이미 무효화된 토큰으로 재요청이 오면 그 자체가 탈취 신호고, 전체 세션을 무효화하는 근거가 된다
+이미 쓴 토큰이 또 들어오면 누가 훔쳐 갔다고 보고 세션을 전부 끊는다
 
-## 자주 나오는 말
+## 이름부터
 
-- Access Token: TTL 15분짜리 요청 인증용 토큰, stateless라 DB 조회 없이 서명만 검증
-- Refresh Token: TTL 7일짜리 재발급용 토큰, DB에 저장하고 사용 즉시 삭제
-- Rotation: 매 refresh마다 구 RT 삭제 + 새 RT 발급하는 일회용 토큰 패턴
-- Reuse Detection: 이미 사용된 RT로 요청이 들어오면 탈취로 간주해 전체 세션 무효화
-- httpOnly Cookie: JS에서 접근 불가능한 쿠키, XSS로는 RT를 훔칠 수 없음
-- jti (JWT ID): 토큰 고유 식별자, UUID로 발급하고 재사용 감지에도 활용 가능
+- Access Token(AT): 요청할 때마다 보내는 토큰. 15분 동안 쓴다. DB를 안 보고 서명만 확인한다
+- Refresh Token(RT): AT를 새로 받을 때 쓰는 토큰. 7일 동안 쓴다. DB에 저장하고 한 번 쓰면 지운다
+- httpOnly 쿠키: JS로 읽을 수 없는 쿠키
+- jti: 토큰마다 붙는 ID. 같은 순간에 만들어도 서로 다른 토큰이 된다
 
-## 어떻게 동작하나
+## 이미 쓴 토큰이 또 들어오면
 
 평소에는 이렇게 돈다
 
@@ -42,7 +40,7 @@ Access Token은 한 번 발급하면 서버가 따로 기억하지 않는다 (st
 
 서버가 RT1을 삭제하려고 시도하면 이미 없는 레코드라 Prisma가 `P2025 Record Not Found`를 던진다
 
-이 에러를 탈취 신호로 해석해서 `AUTH_INVALID_REFRESH_TOKEN` 예외로 변환하고, 해당 userId의 모든 RT를 삭제한다
+이때 훔친 토큰이라고 보고 `AUTH_INVALID_REFRESH_TOKEN` 예외로 바꾼 다음, 그 사용자의 RT를 전부 지운다
 
 ### 토큰 두 개를 같이 만든다
 
@@ -74,10 +72,10 @@ async generateTokenPair(userId: string): Promise<TokenPair> {
 }
 ```
 
-### 확인하지 않고 바로 지운다 (TOCTOU 방지)
+### 확인하지 않고 바로 지운다
 
 ```typescript
-// delete + create 원자성 보장, 빠지면 delete 성공 후 create 실패 시 영구 로그아웃
+// delete와 create를 한 묶음으로. 빠지면 delete만 되고 로그아웃될 수 있다
 // 세션 무효화는 tx 바깥에서 실행, tx rollback에 말려들면 보안 조치가 DB에 반영 안 됨
 @Transactional()
 private async rotate(oldToken: string): Promise<TokenPair> {
@@ -103,9 +101,9 @@ private async rotate(oldToken: string): Promise<TokenPair> {
 
 findUnique로 먼저 확인하고 delete하는 방식은 그 사이에 다른 요청이 끼어들 여지가 있다
 
-delete부터 시도하고 결과로 존재 여부를 판단하는 쪽이 이 경합을 없앤다
+바로 지워 보고, 지워졌는지로 있었는지를 판단하면 끼어들 틈이 없다
 
-### 세션 무효화는 트랜잭션 바깥에서 한다
+### 세션은 트랜잭션 밖에서 끊는다
 
 ```typescript
 async rotateRefreshToken(oldToken: string): Promise<TokenPair> {
@@ -145,9 +143,7 @@ private async invalidateSessionsFromToken(token: string, ignoreExpiration = fals
 
 서명만 검증해서 userId를 뽑아내야 세션을 무효화할 수 있으니, 이 경로에서만 만료 체크를 건너뛴다
 
-`rotate()`는 `@Transactional()` 안에서 도는데, 세션 무효화(`invalidateSessionsFromToken`)는 그 트랜잭션 밖에서 실행한다
-
-`rotate()` 안에서 예외가 던져지면 트랜잭션이 롤백되는데, 세션 무효화까지 같은 트랜잭션 안에 있으면 보안 조치 자체가 롤백되어 DB에 반영되지 않는다
+`rotate()`에서 예외가 나면 그 안에서 한 일은 다 되돌아간다. 세션을 끊는 것도 안에 있으면 같이 되돌아가서, 끊은 줄 알았는데 안 끊긴 상태가 된다
 
 ### Refresh Token은 httpOnly Cookie로 보낸다
 
@@ -195,12 +191,11 @@ localStorage에 두면 XSS 한 번에 토큰이 그대로 새어 나가서, JARV
 
 ## 조심할 것
 
-- `rotate()`에 `@Transactional()` 누락 시 delete 성공 후 create 실패로 영구 로그아웃
-- 세션 무효화를 `rotate()` 트랜잭션 안에 두면, 롤백 시 보안 조치도 함께 취소
-- `handleRefresh`의 clearCookie 조건은 `DomainException`뿐, 500급 에러에도 clearCookie하면 유효한 RT가 DB에 남았는데 사용자만 로그아웃
-- `sameSite: 'none'`은 반드시 `secure: true`와 세트
-- `findOrCreateUserFromGoogle`은 `@Transactional()` 없이 P2002 catch 후 재쿼리, 트랜잭션 안에서는 PostgreSQL이 aborted 상태라 재쿼리 자체가 불가능
+- `rotate()`에 `@Transactional()`을 빼먹으면, 옛 토큰은 지웠는데 새 토큰을 못 만들어서 로그아웃될 수 있다
+- 세션을 끊는 코드는 `rotate()` 밖에 둔다
+- 서버 에러(500)일 때는 쿠키를 지우지 않는다. 토큰은 멀쩡한데 사용자만 로그아웃된다
+- `sameSite: 'none'`에는 `secure: true`를 꼭 같이 쓴다
 
-토큰을 매번 바꾸는 것만으로는 부족하다
+토큰을 매번 바꾸는 것만으로는 모자라다
 
 훔친 토큰을 어떻게 알아챌지, 트랜잭션을 어디서 끊을지까지 같이 정해야 한다

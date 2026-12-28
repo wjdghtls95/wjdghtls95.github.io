@@ -9,11 +9,11 @@ rewritten: true
 
 `ConfigService.get<string>('jwt.accessSecret')` 같은 코드는 키를 문자열로 적는다
 
-키를 오타 내도 컴파일은 통과하고, 런타임에 `undefined`가 나서야 문제를 알게 된다
+키를 오타 내도 컴파일은 통과하고, 실행하다가 `undefined`가 나와야 안다
 
 `@nestjs/config`의 `registerAs`를 쓰면 문자열 키 대신 타입이 붙은 객체로 주입받을 수 있다
 
-## 어떻게 동작하나
+## 켜질 때 검사하고 객체로 넣어 준다
 
 전체 흐름은 이렇다
 
@@ -29,9 +29,9 @@ rewritten: true
 
 `registerAs('jwt', factory)`가 하는 일:
 
-- `'jwt'` 네임스페이스 아래 config 객체 등록
-- `.KEY` 프로퍼티로 DI 토큰 노출 (`jwtConfig.KEY`의 값은 `'CONFIGURATION(jwt)'`)
-- factory 반환 타입을 TypeScript가 그대로 추론
+- `'jwt'`라는 이름으로 설정 객체를 등록한다
+- 주입할 때 쓸 `.KEY`를 만들어 준다 (값은 `'CONFIGURATION(jwt)'`)
+- 돌려주는 값의 타입이 그대로 살아 있다
 
 ```ts
 export interface JwtConfig {
@@ -52,7 +52,7 @@ export default registerAs(
 );
 ```
 
-`!` 단언이 안전한 이유는 앱 시작 시점에 `validate()`가 이미 검증을 끝내기 때문
+`!`를 붙여도 되는 건 서버가 켜질 때 `validate()`가 먼저 검사하기 때문이다
 
 ```ts
 export function validate(config: Record<string, unknown>) {
@@ -73,9 +73,7 @@ export function validate(config: Record<string, unknown>) {
 
 그래서 돌다가 중간에 터지지 않고 띄울 때 바로 알 수 있다
 
-## JARVIS에서 실제로 어떻게 썼나
-
-config를 도메인별로 쪼갰다
+## JARVIS는 파일을 셋으로 나눴다
 
 ```
 config/
@@ -86,11 +84,11 @@ config/
 
 나눠서 좋은 점은
 
-- 관심사 분리, jwt 설정이 바뀌어도 app.config는 안 건드림
-- 주입 단위 최소화, AuthService는 jwtConfig만, GoogleStrategy는 googleConfig만 받음
-- 테스트 편의, 특정 config만 mock 가능
+- jwt 설정을 바꿀 때 app.config는 안 건드려도 된다
+- 필요한 것만 받는다. GoogleStrategy는 googleConfig만 받는다
+- 테스트할 때 하나만 바꿔 끼울 수 있다
 
-Redis 연결 정보처럼 값이 여러 소스에서 올 수 있는 경우는 factory 안에서 분기 처리한다
+Redis는 주소가 URL 하나로 올 때도 있고 나눠서 올 때도 있어서 둘 다 받게 했다
 
 ```ts
 function parseRedis(): Pick<AppConfig, 'redisHost' | 'redisPort' | 'redisPassword' | 'redisTls'> {
@@ -117,7 +115,7 @@ function parseRedis(): Pick<AppConfig, 'redisHost' | 'redisPort' | 'redisPasswor
 
 `REDIS_URL`이 있으면 파싱해서 쓰고, 없으면 개별 환경변수를 조합한다
 
-Upstash처럼 URL 하나로 Redis를 주는 서비스와 로컬 개발 환경을 같은 코드로 커버하려고 이렇게 나눴다
+Upstash는 URL 하나로 주고 로컬은 따로 적어서, 같은 코드로 둘 다 되게 했다
 
 주입하는 위치별로 문법이 조금씩 다르다
 
@@ -147,7 +145,7 @@ BullModule.forRootAsync({
 this.appConfig = app.get(ConfigService).get<AppConfig>('app')!;
 ```
 
-## 삽질한 것
+## 막히기 쉬운 것
 
 **필드명 충돌**
 

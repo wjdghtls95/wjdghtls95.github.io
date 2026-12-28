@@ -10,9 +10,9 @@ rewritten: true
 AI 추론 서버가 하는 일은 대부분 모델 응답을 기다리는 것이다
 요청 하나가 worker를 붙잡고 기다리는 동기 방식이면 금방 막힌다
 
-Flask는 동기 기반이라 이런 I/O 위주 작업에서 worker thread를 block한다
-Django는 풀스택이라 ML 서빙에 필요 없는 기능이 너무 많다
-FastAPI는 async/await 네이티브에 Pydantic 자동 검증, 자동 OpenAPI 문서까지 붙어 있어서 추론 서버에 잘 맞았다
+Flask는 기본이 동기라서 답을 기다리는 동안 스레드가 묶인다
+Django는 이 일에 안 쓸 기능이 너무 많다
+FastAPI는 처음부터 async/await로 쓰게 돼 있고, 값 검증과 API 문서도 알아서 해 줘서 잘 맞았다
 
 NestJS를 쓰던 사람이 보기 쉽게, NestJS로 치면 뭔지도 같이 적었다
 
@@ -141,7 +141,7 @@ async def stream():
 ```
 
 JARVIS의 `stream_chat(body)`도 `AsyncGenerator[str, None]`을 반환한다
-FastAPI가 이 generator를 소비하면서 청크를 클라이언트로 흘려보내고, `media_type="text/event-stream"`이 SSE로 동작하게 만든다
+FastAPI가 여기서 나오는 값을 하나씩 클라이언트로 보낸다. `media_type="text/event-stream"`을 적어야 받는 쪽이 SSE로 읽는다
 
 ## 스트리밍 중에 난 에러는 Exception Handler가 못 잡는다
 
@@ -173,8 +173,8 @@ async def stream_chat(body):
 
 ## 그 밖에 걸리는 것들
 
-- `@lru_cache`를 붙인 `get_settings()`는 설정을 매 요청마다 파싱하지 않게 해주지만, 테스트에서 settings를 오버라이드할 때는 캐시를 무효화해야 한다
-- `include_router` 순서가 곧 경로 매칭 순서라서, `/chat/stream`보다 `/chat/{id}`가 먼저 등록되면 `stream`이 id로 매칭된다
+- `get_settings()`에 `@lru_cache`를 붙이면 설정을 한 번만 읽는다. 테스트에서 설정을 바꿀 때는 캐시를 지워야 한다
+- 먼저 등록한 경로부터 맞춰 본다. `/chat/{id}`가 `/chat/stream`보다 먼저 있으면 `stream`을 id로 알아듣는다
 
 ## NestJS와 대응해서 보면
 
@@ -183,5 +183,5 @@ async def stream_chat(body):
 - `Depends()` / `dependencies=[...]`는 Guard나 Interceptor
 - 요청 Body 검증은 Pydantic이 맡는다
 
-개념은 거의 1:1로 옮겨지는데, 에러가 어느 시점에 어디로 가는지만 직접 확인해야 한다
+대부분 그대로 옮겨 생각하면 된다. 에러가 언제 어디로 가는지만 달라서 직접 확인해 봐야 했다
 

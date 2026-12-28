@@ -1,5 +1,5 @@
 ---
-title: "같은 캐시인데 BullMQ에서는 에러를 삼키면 안 된다"
+title: "같은 캐시인데 BullMQ에서는 에러를 숨기면 안 된다"
 description: "HTTP 요청은 캐시가 죽어도 응답하면 된다. BullMQ 잡에서 똑같이 하면 재시도가 안 돈다"
 date: "2026-09-16"
 tags: ["NestJS", "BullMQ", "Redis"]
@@ -11,11 +11,11 @@ rewritten: true
 
 근데 BullMQ 잡 안에서 캐시 저장이 조용히 실패하면 얘기가 달라진다
 
-실패를 삼키면 재시도 자체가 불가능해진다
+실패한 줄 모르니 다시 하지도 않는다
 
-같은 `CacheService`를 HTTP 요청과 BullMQ Processor 양쪽에서 쓰는데, 에러가 났을 때 해야 할 일은 정반대였다
+HTTP 요청과 BullMQ 잡이 같은 `CacheService`를 쓰는데, 에러가 났을 때 해야 할 일은 정반대였다
 
-## 어떻게 동작하나
+## 에러는 부른 쪽이 처리한다
 
 서비스는 에러를 그대로 던지고, 어떻게 할지는 부른 쪽이 정한다
 
@@ -25,17 +25,15 @@ async get(key: string): Promise<string | null> {
   return this.redis.get(key) // ReplyError 시 throw
 }
 
-// ❌ 서비스 내부에서 삼키면 BullMQ 호출부가 재시도 못 함
+// ❌ 서비스 안에서 숨기면 BullMQ가 실패를 몰라서 다시 안 한다
 async get(key: string): Promise<string | null> {
   return this.redis.get(key).catch(() => null)
 }
 ```
 
-CacheService가 에러를 삼켜버리면 BullMQ Processor는 항상 성공으로 간주하고 넘어간다
+`CacheService`가 에러를 숨기면 BullMQ는 잘된 줄 알고 넘어간다
 
-재시도할 기회 자체가 사라진다
-
-### HTTP에서는 캐시 없이 계속 간다 (Graceful Degradation)
+### HTTP에서는 캐시 없이 계속 간다
 
 Redis가 죽어도 사용자 응답은 끊기면 안 된다
 
@@ -54,7 +52,7 @@ const data = await this.repository.findOne(id)
 
 캐시가 없어도 되는 곳에서만 써야 한다
 
-### BullMQ에서는 바로 실패시킨다 (Fail-fast)
+### BullMQ에서는 바로 실패시킨다
 
 Processor에서는 일부러 `.catch()`를 안 붙인다
 
@@ -68,7 +66,7 @@ await this.someService.doWork() // 캐시 확인 후 실행
 
 캐시 저장을 로직 앞에 두는 이유는 재시도할 때 캐시가 이미 끝나 있으면 이후 작업을 빠르게 통과시키기 위해서다
 
-`.catch()`를 달면 캐시가 실패해도 이후 로직이 그냥 실행돼버린다
+`.catch()`를 달면 캐시가 실패해도 다음 줄로 그냥 넘어간다
 
 ### Redis 연결 에러는 on('error')로 받는다
 
@@ -95,19 +93,19 @@ retryStrategy: (times) => Math.min(times * 100, 3000)
 
 세 경우를 모으면 이렇다
 
-| 레이어 | 패턴 | 이유 |
+| 어디서 | 어떻게 | 왜 |
 |-------|------|------|
-| Redis 클라이언트 초기화 | EventEmitter Error Guard | 연결 레벨 에러, AllExceptionFilter 밖 |
-| HTTP Service | Graceful Degradation | UX 우선, 캐시 없어도 응답해야 함 |
-| BullMQ Processor | Caller-decides + Fail-fast | 재시도 보장 |
+| Redis 연결 | `on('error')`로 받아서 기록 | 연결 에러는 예외 필터까지 안 온다 |
+| HTTP 요청 | 캐시 없이 계속 | 사용자에게는 답을 줘야 한다 |
+| BullMQ 잡 | 바로 실패 | 그래야 다시 한다 |
 
 ![다이어그램](/diagrams/http-vs-bullmq-1.svg)
 
-## JARVIS에서 실제로 어떻게 썼나
+## JARVIS에서는
 
-JARVIS 에러 파이프라인에도 이 구분을 그대로 적용했다
+JARVIS도 이렇게 나눴다
 
-캐시를 쓰는 HTTP 엔드포인트는 Graceful Degradation으로 캐시 없이도 응답이 나가게 하고, 캐시를 쓰는 BullMQ Processor는 Fail-fast로 캐시 저장 실패를 job fail로 넘겨 재시도가 돌게 했다
+HTTP 요청은 캐시가 죽어도 답이 나가고, BullMQ 잡은 캐시에 저장하지 못하면 실패로 끝나서 다시 돈다
 
 Redis 클라이언트는 `on('error')` 핸들러 안에서 Sentry로 바로 보낸다
 
@@ -115,8 +113,7 @@ BullMQ Processor는 HTTP 어댑터를 거치지 않아서 `AllExceptionFilter`�
 
 ## 조심할 것
 
-- `on('error')` 안의 Sentry 호출은 반드시 try-catch로 감싸야 한다, 안 그러면 핸들러 안에서 또 다른 uncaughtException이 날 수 있다
-- `AllExceptionFilter`는 BullMQ에서 동작 안 한다, HTTP 어댑터가 없어서 Processor 에러는 Filter를 거치지 않는다
-- `.catch()` 위치가 잘못되면 실패가 조용히 삼켜진다, 서비스 내부에 두면 BullMQ가 재시도 기회를 통째로 잃는다
-- 재시도는 잡에 `attempts`를 정해 둬야 돈다, 안 적으면 한 번 실패하고 끝난다
-- 연결을 계속 열어 두는 클라이언트는 명령 에러와 별개로 연결 에러가 따로 온다, `on('error')`도 붙여 둔다
+- `on('error')` 안에서 부르는 Sentry는 try-catch로 감싼다. 여기서 또 에러가 나면 서버가 죽을 수 있다
+- `AllExceptionFilter`는 BullMQ 잡에서 난 에러를 못 잡는다
+- `.catch()`는 부르는 쪽에 둔다. 서비스 안에 두면 BullMQ가 실패를 모른다
+- 잡에 `attempts`를 적어야 다시 한다. 안 적으면 한 번 실패하고 끝난다

@@ -30,7 +30,7 @@ type WelcomeMsg = `Hello, ${'World' | 'NestJS'}`; // 'Hello, World' | 'Hello, Ne
 
 유니온을 넣으면 조합된 유니온이 나온다
 
-## 내장 문자열 조작 유틸리티
+## 대문자, 소문자로 바꾸기
 
 ```ts
 type U = 'hello world';
@@ -54,11 +54,11 @@ type UserEvent = EventName<'User'>;         // 'UserCreated' | 'UserUpdated' | '
 type ConvEvent = EventName<'Conversation'>; // 'ConversationCreated' | ...
 ```
 
-반복되는 이벤트 이름 패턴을 제네릭으로 한 번에 정의할 수 있다
+비슷한 이벤트 이름을 하나하나 안 적어도 된다
 
-### Getter/Setter 자동 생성
+### getter, setter 이름 만들기
 
-Mapped Types의 `as` 절과 결합하면 키 이름 자체를 변환할 수 있다
+Mapped Types의 `as`와 같이 쓰면 키 이름도 바꿀 수 있다
 
 ```ts
 type Getters<T> = {
@@ -70,9 +70,9 @@ type Setters<T> = {
 };
 ```
 
-`Capitalize<string & K>` 패턴이 자주 보인다. `K`는 `string | number | symbol`이 될 수 있어서 `string & K`로 string인 키만 걸러내는 것이다
+`Capitalize<string & K>`라고 쓴 이유가 있다. `K`는 `string | number | symbol`이 될 수 있어서 `string & K`로 string인 키만 걸러내는 것이다
 
-### 도메인 에러 코드 강제
+### 에러 코드
 
 ```ts
 type AuthErrorCode = `AUTH_${string}`;
@@ -93,9 +93,9 @@ JARVIS는 에러 코드를 `DOMAIN_ERRORS` 상수 하나에 모아 둔다. 이 �
 type DomainEvent = `${string}.${string}`;
 ```
 
-## infer와 결합
+## infer로 일부만 꺼내기
 
-Conditional Types의 `infer`와 결합하면 패턴에서 특정 부분을 추출할 수 있다
+`infer`를 같이 쓰면 문자열에서 필요한 부분만 꺼낼 수 있다
 
 ```ts
 type ExtractPrefix<T> = T extends `${infer Prefix}_${string}` ? Prefix : never;
@@ -104,9 +104,9 @@ type Result = ExtractPrefix<'AUTH_001'>; // 'AUTH'
 type None   = ExtractPrefix<'invalid'>;  // never
 ```
 
-## 한계
+## 너무 많이 섞으면 느리다
 
-유니온 조합이 많아지면 TypeScript 성능이 크게 저하된다
+유니온을 여러 개 섞으면 경우의 수가 확 늘어서 타입 검사가 느려진다
 
 ```ts
 // ❌ 조합 폭발 — 유니온 멤버가 많으면 타입 체크가 매우 느려짐
@@ -116,4 +116,4 @@ type AllCombinations<T extends string> = `${T}-${T}-${T}`;
 type Endpoint = `/api/${string}`;
 ```
 
-TypeScript 4.1 이상 필요하다. `tsconfig.json`의 `target` 설정과 무관하게 TS 컴파일러 버전이 중요하다
+TypeScript 4.1부터 쓸 수 있다
