@@ -2,7 +2,7 @@
 title: "같은 캐시인데 BullMQ에서는 에러를 삼키면 안 된다"
 description: "HTTP 요청은 캐시가 죽어도 응답하면 된다. BullMQ 잡에서 똑같이 하면 재시도가 안 돈다"
 date: "2026-09-16"
-tags: ["NestJS", "BullMQ", "데이터베이스"]
+tags: ["NestJS", "BullMQ", "Redis"]
 qa_done: true
 rewritten: true
 ---

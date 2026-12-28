@@ -36,7 +36,11 @@ Consult these guides before working on related tasks:
 | `NestJS` | NestJS 구조, 요청 생명주기, 트랜잭션 데코레이터 |
 | `AI` | LLM, RAG, Embedding, Claude API |
 | `CS` | 컴퓨터 구조, 운영체제, 네트워크 기초 |
-| `데이터베이스` | PostgreSQL, Redis, Qdrant, ORM, 트랜잭션, 키 전략 |
+| `데이터베이스` | 특정 DB에 매이지 않는 글. 키 전략, 인덱스 |
+| `PostgreSQL` | PostgreSQL 트랜잭션, 쿼리 |
+| `Redis` | 캐시, 카운터, TTL |
+| `Qdrant` | 벡터 검색, 유사도, 기억 저장 |
+| `Prisma` | Prisma 스키마, 쿼리, 트랜잭션 연결 |
 | `인증` | JWT, OAuth, 세션, 쿠키 |
 | `보안` | 토큰 탈취 대응, 쿠키 정책, 프롬프트 주입 방어 |
 | `BullMQ` | 백그라운드 잡, 큐 |

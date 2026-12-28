@@ -47,7 +47,7 @@ export type TagTreeItem = {
 
 export const TAG_TREE: TagTreeItem[] = [
   {
-    name: "언어와 프레임워크",
+    name: "언어 & 프레임워크",
     children: [
       {
         name: "TypeScript",
@@ -68,11 +68,16 @@ export const TAG_TREE: TagTreeItem[] = [
   {
     name: "데이터베이스",
     tag: "데이터베이스",
-    about: "PostgreSQL, Redis, Qdrant, Prisma",
+    children: [
+      { name: "PostgreSQL", tag: "PostgreSQL" },
+      { name: "Redis", tag: "Redis" },
+      { name: "Qdrant", tag: "Qdrant" },
+      { name: "Prisma", tag: "Prisma" },
+    ],
   },
   { name: "AI", tag: "AI", about: "Claude API, 기억 검색, LLM 평가" },
   {
-    name: "인증과 보안",
+    name: "인증 & 보안",
     about: "JWT, Google 로그인, 쿠키, 서명 확인",
     children: [
       { name: "인증", tag: "인증" },
@@ -80,7 +85,7 @@ export const TAG_TREE: TagTreeItem[] = [
     ],
   },
   {
-    name: "인프라와 연동",
+    name: "인프라 & 연동",
     about: "Docker, Railway, Cloudflare, Discord",
     children: [
       { name: "인프라", tag: "인프라" },

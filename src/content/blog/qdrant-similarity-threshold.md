@@ -2,7 +2,7 @@
 title: "Qdrant 유사도 기준값을 세 개로 나눈 이유"
 description: "관련 있는 기억, 모순되는 기억, 중복된 기억을 숫자 하나로 가를 수는 없었다"
 date: "2026-09-21"
-tags: ["AI", "데이터베이스"]
+tags: ["AI", "Qdrant"]
 qa_done: true
 rewritten: true
 ---

@@ -2,7 +2,7 @@
 title: "Redis를 캐시와 큐로 같이 쓸 때 조심할 것"
 description: "TTL, TLS, 키 충돌. JARVIS에서 캐시와 BullMQ를 Redis에 올리면서 챙긴 것들"
 date: "2026-10-27"
-tags: ["데이터베이스", "BullMQ"]
+tags: ["Redis", "BullMQ"]
 qa_done: true
 rewritten: true
 ---

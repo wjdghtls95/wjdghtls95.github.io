@@ -2,7 +2,7 @@
 title: "DB에는 저장됐는데 큐에는 안 들어갔다면"
 description: "try-catch로는 못 막는 문제를 Outbox 패턴이 푸는 방법. JARVIS에는 왜 안 넣었는지도 적었다"
 date: "2026-11-08"
-tags: ["아키텍처", "데이터베이스", "BullMQ"]
+tags: ["아키텍처", "PostgreSQL", "BullMQ"]
 qa_done: true
 rewritten: true
 ---

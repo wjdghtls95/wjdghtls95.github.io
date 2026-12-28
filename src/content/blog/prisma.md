@@ -2,7 +2,7 @@
 title: "Prisma를 쓰면 SQL 오타가 컴파일에서 걸린다"
 description: "schema.prisma 하나로 타입과 마이그레이션을 같이 관리한다. 쓰면서 막힌 부분도 적었다"
 date: "2026-09-15"
-tags: ["데이터베이스", "TypeScript"]
+tags: ["Prisma", "TypeScript"]
 qa_done: true
 rewritten: true
 ---

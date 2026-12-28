@@ -2,7 +2,7 @@
 title: "tx를 계속 넘기기 싫어서 쓴 CLS"
 description: "파라미터로 넘기던 트랜잭션을 @Transactional()로 바꿨다. 인터셉터를 안 쓴 이유와 BullMQ에서 다르게 한 부분"
 date: "2026-11-07"
-tags: ["NestJS", "데이터베이스", "아키텍처"]
+tags: ["NestJS", "Prisma", "아키텍처"]
 qa_done: true
 rewritten: true
 ---

@@ -2,7 +2,7 @@
 title: "Redis INCR 다음에 서버가 죽으면 생기는 일"
 description: "TTL이 안 붙은 카운터는 영영 남는다. 하루 채팅 한도를 SET NX로 고친 과정"
 date: "2026-11-04"
-tags: ["데이터베이스", "아키텍처"]
+tags: ["Redis", "아키텍처"]
 qa_done: true
 rewritten: true
 ---
