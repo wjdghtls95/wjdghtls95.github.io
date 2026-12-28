@@ -2,7 +2,7 @@
 title: "정답이 없는 LLM 답변은 어떻게 평가할까"
 description: "assert 한 줄로는 안 된다. 평가 방식 다섯 가지와 평가에 필요한 것들"
 date: "2026-09-22"
-tags: ["AI"]
+tags: ["LLM"]
 qa_done: true
 rewritten: true
 ---

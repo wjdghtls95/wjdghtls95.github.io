@@ -2,7 +2,7 @@
 title: "AI의 기억을 세 단계로 나눈 이유"
 description: "고정해 둔 기억이 RAG 검색에서 밀렸다. CORE, SEARCHABLE, ARCHIVED로 나눠서 해결한 과정"
 date: "2026-08-14"
-tags: ["Project", "AI", "Qdrant"]
+tags: ["Project", "RAG", "Qdrant"]
 project: "jarvis"
 phase: "memory"
 qa_done: true

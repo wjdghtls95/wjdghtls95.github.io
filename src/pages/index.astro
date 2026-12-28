@@ -54,7 +54,7 @@ const jsonld = {
         <h1
           class="text-2xl leading-snug font-bold tracking-tight text-ink sm:text-3xl sm:leading-snug"
         >
-          <span class="text-accent">필요한 걸 직접 만드는</span> <br class="sm:hidden" />백엔드 개발자입니다
+          필요한 걸 직접 만드는 <br class="sm:hidden" />백엔드 개발자입니다
         </h1>
         <div class="mt-4 space-y-3 leading-relaxed">
           <p>
@@ -70,30 +70,29 @@ const jsonld = {
         </div>
 
         <h2 class="mt-10 font-bold text-ink">먼저 읽어 보면 좋은 글</h2>
-        <ul class="mt-3 divide-y divide-line border-y border-line">
+        <ul class="mt-3 space-y-4">
           {
             highlights.map(({ id, problem, solution }) => (
               <li>
-                <a href={`/blog/${id}`} class="group block py-4">
-                  <span class="block font-semibold text-ink transition-colors duration-200 group-hover:text-accent">
-                    {problem}
-                  </span>
-                  <span class="mt-1 block text-sm leading-relaxed">
-                    {solution}
-                  </span>
+                <a
+                  href={`/blog/${id}`}
+                  class="font-medium text-ink underline decoration-accent/50 underline-offset-4 hover:text-accent"
+                >
+                  {problem}
                 </a>
+                <span class="mt-1 block text-[0.9375rem] leading-relaxed">{solution}</span>
               </li>
             ))
           }
         </ul>
       </section>
 
-      <section class="animate space-y-5">
+      <section class="space-y-2">
         <div class="flex items-baseline justify-between gap-4">
           <h2 class="text-xl font-bold text-ink">프로젝트</h2>
           <Link href="/projects">전체 프로젝트</Link>
         </div>
-        <ul class="flex flex-col gap-4">
+        <ul class="divide-y divide-line">
           {
             projects.map((project) => (
               <li>
@@ -109,7 +108,7 @@ const jsonld = {
         </ul>
       </section>
 
-      <section class="animate space-y-5">
+      <section class="space-y-5">
         <div class="flex items-baseline justify-between gap-4">
           <h2 class="text-xl font-bold text-ink">분류별로 보기</h2>
           <Link href="/tags">전체 태그</Link>
@@ -117,23 +116,23 @@ const jsonld = {
         <TagTree nodes={tagTree} open={1} />
       </section>
 
-      <section class="animate space-y-5">
+      <section class="space-y-2">
         <div class="flex items-baseline justify-between gap-4">
           <h2 class="text-xl font-bold text-ink">최신 글</h2>
           <Link href="/blog">전체 글</Link>
         </div>
-        <ul class="flex flex-col gap-3">
+        <ul>
           {
             latestPosts.map((post) => (
               <li>
-                <ArrowCard entry={post} />
+                <ArrowCard entry={post} compact />
               </li>
             ))
           }
         </ul>
       </section>
 
-      <section class="animate space-y-3 border-t border-line pt-8">
+      <section class="space-y-3 border-t border-line pt-8">
         <h2 class="text-xl font-bold text-ink">이야기 나누기</h2>
         <p class="leading-relaxed">
           틀린 내용이 있거나 궁금한 게 있으면 GitHub로 알려 주세요.

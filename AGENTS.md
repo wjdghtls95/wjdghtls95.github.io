@@ -34,7 +34,10 @@ Consult these guides before working on related tasks:
 |------|----------|
 | `TypeScript` | 언어 기능, 타입 시스템 |
 | `NestJS` | NestJS 구조, 요청 생명주기, 트랜잭션 데코레이터 |
-| `AI` | LLM, RAG, Embedding, Claude API |
+| `AI` | 아래 셋에 안 맞는 AI 글 |
+| `Claude API` | 스트리밍, Tool Use, 프롬프트 캐싱 |
+| `RAG` | 임베딩, 기억 저장과 검색 |
+| `LLM` | 토큰 같은 기초, 벤치마크, 평가 |
 | `CS` | 컴퓨터 구조, 운영체제, 네트워크 기초 |
 | `데이터베이스` | 특정 DB에 매이지 않는 글. 키 전략, 인덱스 |
 | `PostgreSQL` | PostgreSQL 트랜잭션, 쿼리 |

@@ -7,6 +7,7 @@ import { readingTime } from "@lib/utils";
 import BackToPrevious from "@components/BackToPrevious.astro";
 import ProjectResults from "@components/ProjectResults.astro";
 import ProjectDemo from "@components/ProjectDemo.astro";
+import { STATUS_LABEL } from "@consts";
 import Link from "@components/Link.astro";
 import TableOfContents from "@components/TableOfContents.astro";
 
@@ -27,10 +28,10 @@ const { Content, headings } = await render(project);
 
 <Layout title={project.data.title} description={project.data.description}>
   <Container>
-    <div class="animate">
+    <div>
       <BackToPrevious href="/projects">프로젝트 목록</BackToPrevious>
     </div>
-    <div class="animate my-10 space-y-1">
+    <div class="my-10 space-y-1">
       <div class="flex items-center gap-1.5">
         <div class="font-base text-sm">
           <FormattedDate date={project.data.date} />
@@ -47,8 +48,8 @@ const { Content, headings } = await render(project);
       </h1>
       {
         project.data.status && (
-          <p class="text-sm font-medium text-accent">
-            {{ "in-progress": "진행 중", paused: "잠시 멈춤", done: "완료", archived: "보관" }[project.data.status]}
+          <p class="text-sm text-muted">
+            {STATUS_LABEL[project.data.status]}
           </p>
         )
       }
@@ -71,11 +72,11 @@ const { Content, headings } = await render(project);
       }
       <ProjectResults results={project.data.results} />
     </div>
-    <div class="animate">
+    <div>
       <ProjectDemo demo={project.data.demo} flow={project.data.flow} />
     </div>
     <TableOfContents headings={headings} />
-    <article class="animate">
+    <article>
       <Content />
     </article>
   </Container>

@@ -17,8 +17,8 @@ const projects = (await getCollection("projects"))
   <Container>
     <aside data-pagefind-ignore>
       <div class="space-y-10">
-        <h1 class="animate text-2xl font-bold text-ink">프로젝트</h1>
-        <ul class="animate not-prose flex flex-col gap-4">
+        <h1 class="text-2xl font-bold text-ink">프로젝트</h1>
+        <ul class="not-prose divide-y divide-line">
           {
             projects.map((project) => (
               <li>

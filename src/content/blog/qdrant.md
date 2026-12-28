@@ -2,7 +2,7 @@
 title: "Qdrant로 비슷한 뜻 찾기"
 description: "“사과랑 비슷한 과일”은 PostgreSQL로 찾기 어렵다. 벡터 DB의 컬렉션, 필터, score_threshold 쓰는 법"
 date: "2026-10-05"
-tags: ["Qdrant", "AI"]
+tags: ["Qdrant", "RAG"]
 qa_done: true
 rewritten: true
 ---

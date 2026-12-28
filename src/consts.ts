@@ -75,7 +75,15 @@ export const TAG_TREE: TagTreeItem[] = [
       { name: "Prisma", tag: "Prisma" },
     ],
   },
-  { name: "AI", tag: "AI", about: "Claude API, 기억 검색, LLM 평가" },
+  {
+    name: "AI",
+    tag: "AI",
+    children: [
+      { name: "Claude API", tag: "Claude API" },
+      { name: "기억 검색 (RAG)", tag: "RAG" },
+      { name: "LLM 기초 & 평가", tag: "LLM" },
+    ],
+  },
   {
     name: "인증 & 보안",
     about: "JWT, Google 로그인, 쿠키, 서명 확인",
@@ -98,6 +106,13 @@ export const TAG_TREE: TagTreeItem[] = [
 export const BLOG: Metadata = {
   TITLE: "글",
   DESCRIPTION: "만들고 배우면서 쓴 글",
+};
+
+export const STATUS_LABEL = {
+  "in-progress": "만드는 중",
+  paused: "잠시 멈춤",
+  done: "완료",
+  archived: "보관",
 };
 
 export const PROJECTS: Metadata = {

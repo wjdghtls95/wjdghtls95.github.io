@@ -26,15 +26,14 @@ export async function getStaticPaths() {
 const { phase, posts } = Astro.props;
 ---
 
-<Layout title={`JARVIS — ${phase.name}`} description={phase.detail ?? phase.name}>
+<Layout title={`JARVIS ${phase.name}`} description={phase.detail ?? phase.name}>
   <Container>
-    <div class="animate">
+    <div>
       <BackToPrevious href="/projects/jarvis">JARVIS AI</BackToPrevious>
     </div>
 
-    <div class="animate my-10 space-y-2">
+    <div class="my-10 space-y-2">
       <div class="flex items-center gap-2">
-        <span class={`mt-1.5 size-2.5 shrink-0 rounded-full ${phase.status === "done" ? "bg-accent" : phase.status === "in-progress" ? "border-2 border-accent" : "border border-line"}`} />
         <h1 class="text-2xl font-semibold text-ink">{phase.name}</h1>
         {phase.date && (
           <span class="text-sm text-muted">{phase.date}</span>
@@ -45,9 +44,9 @@ const { phase, posts } = Astro.props;
       )}
     </div>
 
-    <div class="animate space-y-4">
+    <div class="space-y-4">
       {posts.length > 0 ? (
-        <ul class="not-prose flex flex-col gap-4">
+        <ul class="not-prose divide-y divide-line">
           {posts.map((post) => (
             <li>
               <ArrowCard entry={post} />

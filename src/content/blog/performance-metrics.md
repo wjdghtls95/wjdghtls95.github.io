@@ -2,7 +2,7 @@
 title: "BLEU, ROUGE, Perplexity, BERTScore는 뭐가 다를까"
 description: "번역, 요약, 의미 비교에 쓰는 점수가 다 다르다. 언제 뭘 쓰고 어디서 틀리는지"
 date: "2026-09-25"
-tags: ["AI"]
+tags: ["LLM"]
 qa_done: true
 rewritten: true
 ---

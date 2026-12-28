@@ -14,13 +14,13 @@ const projectCount = posts.filter((post) => post.data.tags?.includes("Project"))
 <Layout title="태그" description="개념별로 모아 보는 글">
   <Container>
     <div class="space-y-10" data-pagefind-ignore>
-      <h1 class="animate text-2xl font-bold text-ink">태그</h1>
-      <div class="animate">
+      <h1 class="text-2xl font-bold text-ink">태그</h1>
+      <div>
         <TagTree nodes={tagTree} limit={Infinity} open={tagTree.length} />
       </div>
       {
         projectCount > 0 && (
-          <p class="animate text-sm">
+          <p class="text-sm">
             만들면서 겪은 이야기는 <Link href="/tags/Project">프로젝트 이야기 {projectCount}개</Link>에 따로 모았습니다.
           </p>
         )

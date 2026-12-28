@@ -28,16 +28,10 @@ function buildToc(headings: Heading[]) {
 }
 ---
 
-<details
-  open
-  class="animate group rounded-lg border border-line bg-surface"
->
-  <summary
-    class="cursor-pointer rounded-t-lg px-3 py-1.5 font-medium transition-colors group-open:bg-accent-soft hover:bg-accent-soft"
-    >목차</summary
-  >
+<details open class="border-y border-line py-3">
+  <summary class="cursor-pointer font-medium text-ink hover:text-accent">목차</summary>
   <nav>
-    <ul class="py-3">
+    <ul class="mt-2">
       {toc.map((heading) => <TableOfContentsHeading heading={heading} />)}
     </ul>
   </nav>

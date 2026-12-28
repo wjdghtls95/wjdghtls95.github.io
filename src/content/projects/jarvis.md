@@ -44,7 +44,7 @@ phases:
     status: "done"
     date: "2026.07"
   - id: "ui"
-    name: "UI — JarvisOrb"
+    name: "JarvisOrb 화면"
     detail: "감정 애니메이션 + 채팅 레이아웃"
     status: "done"
     date: "2026.07"

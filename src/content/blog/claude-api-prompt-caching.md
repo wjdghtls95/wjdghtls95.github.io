@@ -2,7 +2,7 @@
 title: "Claude 프롬프트 캐싱으로 API 비용 줄이기"
 description: "시스템 프롬프트를 매번 새로 계산하지 않고 캐시에서 꺼내 쓰는 방법"
 date: "2026-09-20"
-tags: ["AI"]
+tags: ["Claude API"]
 qa_done: true
 rewritten: true
 ---

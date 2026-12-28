@@ -6,25 +6,23 @@
 
 /* 색 토큰: 라이트/다크 값은 여기서만 바꾼다 */
 :root {
-  --paper: #f6f8f8;
-  --surface: #ffffff;
-  --ink: #14201f;
-  --body: #3d4a49;
-  --muted: #5f6d6b;
-  --line: #d8dfde;
+  --paper: #ffffff;
+  --surface: #f7f7f6;
+  --ink: #1a1a1a;
+  --body: #383838;
+  --muted: #6e6e6c;
+  --line: #e4e4e1;
   --accent: #0b7268;
-  --accent-soft: #e0efed;
 }
 
 .dark {
-  --paper: #111615;
-  --surface: #191f1e;
-  --ink: #eef3f2;
-  --body: #bcc7c5;
-  --muted: #8f9c9a;
-  --line: #2e3836;
+  --paper: #171716;
+  --surface: #1f1f1e;
+  --ink: #ededeb;
+  --body: #c4c4c0;
+  --muted: #94948f;
+  --line: #33332f;
   --accent: #5cc9bb;
-  --accent-soft: #1b322f;
 }
 
 @theme inline {
@@ -35,7 +33,6 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
 }
 
 @theme {
@@ -90,7 +87,7 @@
 
   header {
     @apply fixed left-0 right-0 top-0 z-50 py-4;
-    @apply border-b border-line bg-paper/90 backdrop-blur-sm;
+    @apply border-b border-line bg-paper;
   }
 
   main {
@@ -103,7 +100,8 @@
 
   article {
     @apply prose prose-neutral max-w-full dark:prose-invert prose-img:mx-auto prose-img:my-auto;
-    @apply prose-headings:font-semibold;
+    @apply prose-headings:font-semibold prose-pre:rounded-sm;
+    @apply prose-code:before:content-none prose-code:after:content-none;
     @apply prose-headings:text-ink;
     --tw-prose-body: var(--body);
     --tw-prose-invert-body: var(--body);
@@ -121,15 +119,6 @@
   }
 }
 
-.animate {
-  @apply -translate-y-3 opacity-0;
-  @apply transition-all duration-300 ease-out;
-}
-
-.animate.show {
-  @apply translate-y-0 opacity-100;
-}
-
 html #back-to-top {
   @apply pointer-events-none opacity-0;
 }
@@ -140,7 +129,7 @@ html.scrolled #back-to-top {
 
 /* shiki config */
 pre {
-  @apply border border-line py-5;
+  @apply border border-line pt-9 pb-5;
 }
 
 :root {
@@ -171,26 +160,21 @@ pre {
   --astro-code-token-link: #8d85ff;
 }
 
-/* copy code button on codeblocks */
+/* 문장 속 코드 */
+article :not(pre) > code {
+  @apply rounded-sm bg-surface px-1 py-0.5 font-medium;
+}
+
+/* 코드 복사 버튼 */
 .copy-code {
-  @apply absolute right-3 top-3 grid size-9 place-content-center rounded-sm border border-line bg-surface text-center duration-300 ease-in-out;
+  @apply absolute right-2 top-2 cursor-pointer bg-surface px-2 py-1 font-sans text-xs text-muted;
 }
 
 .copy-code:hover {
-  @apply border-accent transition-colors;
-}
-
-.copy-code:active {
-  @apply scale-90 transition-transform;
+  @apply text-accent;
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate {
-    @apply translate-y-0 opacity-100 transition-none;
-  }
 }

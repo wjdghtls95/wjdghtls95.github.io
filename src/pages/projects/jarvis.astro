@@ -5,6 +5,7 @@ import Container from "@components/Container.astro";
 import BackToPrevious from "@components/BackToPrevious.astro";
 import ProjectResults from "@components/ProjectResults.astro";
 import ProjectDemo from "@components/ProjectDemo.astro";
+import { STATUS_LABEL } from "@consts";
 import Link from "@components/Link.astro";
 
 const projects = await getCollection("projects");
@@ -28,87 +29,53 @@ const postsByPhase = allPosts.reduce(
 
 <Layout title={title} description={description}>
   <Container>
-    <div class="animate">
+    <div>
       <BackToPrevious href="/projects">프로젝트 목록</BackToPrevious>
     </div>
 
-    <div class="animate my-10 space-y-4">
-      <div class="flex items-center gap-3">
-        <h1 class="text-2xl font-semibold text-ink">{title}</h1>
-        {status === "in-progress" && (
-          <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">
-            진행 중
-          </span>
-        )}
-        {status === "paused" && (
-          <span class="rounded-full bg-line px-2.5 py-0.5 text-xs font-medium text-body">
-            잠시 멈춤
-          </span>
-        )}
-        {status === "done" && (
-          <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-muted">
-            완료
-          </span>
-        )}
-      </div>
-      <p class="text-muted">{description}</p>
+    <div class="my-10 space-y-4">
+      <h1 class="text-2xl font-semibold text-ink">
+        {title}
+        {status && <span class="ml-1.5 text-sm font-normal text-muted">{STATUS_LABEL[status]}</span>}
+      </h1>
+      <p>{description}</p>
       <ProjectResults results={results} />
-      {stack && (
-        <div class="flex flex-wrap gap-1.5">
-          {stack.map((s) => (
-            <span class="rounded border border-line px-2 py-0.5 text-xs ">
-              {s}
-            </span>
-          ))}
-        </div>
-      )}
+      {stack && <p class="text-sm text-muted">{stack.join(", ")}</p>}
     </div>
 
-    <div class="animate">
+    <div>
       <ProjectDemo demo={jarvis.data.demo} flow={jarvis.data.flow} />
     </div>
 
-    {phases && <h2 class="animate mb-3 text-lg font-bold text-ink">만든 과정</h2>}
+    {phases && <h2 class="mb-3 text-lg font-bold text-ink">만든 과정</h2>}
     {phases && (
-      <div class="animate space-y-1">
+      <ol class="divide-y divide-line border-y border-line">
         {phases.map((phase) => {
           const posts = postsByPhase[phase.id] ?? [];
           return (
-            <div class="group">
-              <div class="flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-accent-soft">
-                <span class={`mt-1 size-2 shrink-0 rounded-full ${phase.status === "done" ? "bg-accent" : phase.status === "in-progress" ? "border border-accent" : "border border-line"}`} />
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-baseline justify-between gap-2">
-                    <a
-                      href={`/projects/jarvis/${phase.id}`}
-                      class={`text-sm font-medium transition-colors hover:underline ${phase.status === "done" ? "text-ink" : "text-muted"}`}
-                    >
-                      {phase.name}
-                    </a>
-                    {phase.date && (
-                      <span class="shrink-0 text-xs text-muted">{phase.date}</span>
-                    )}
-                  </div>
-                  {phase.detail && (
-                    <p class="text-xs text-muted">{phase.detail}</p>
-                  )}
-                  {posts.length > 0 && (
-                    <ul class="mt-1.5 space-y-0.5">
-                      {posts.map((post) => (
-                        <li class="text-xs">
-                          <Link href={`/blog/${post.id}`}>
-                            → {post.data.title}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+            <li class="py-3">
+              <div class="flex items-baseline justify-between gap-4">
+                <a href={`/projects/jarvis/${phase.id}`} class="font-medium text-ink hover:text-accent hover:underline hover:underline-offset-4">
+                  {phase.name}
+                </a>
+                <span class="shrink-0 text-sm text-muted">
+                  {phase.status === "done" ? phase.date : phase.status === "in-progress" ? "만들다 멈춤" : "아직 안 함"}
+                </span>
               </div>
-            </div>
+              {phase.detail && <p class="text-sm text-muted">{phase.detail}</p>}
+              {posts.length > 0 && (
+                <ul class="mt-1.5 space-y-1 text-sm">
+                  {posts.map((post) => (
+                    <li>
+                      <Link href={`/blog/${post.id}`}>{post.data.title}</Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
           );
         })}
-      </div>
+      </ol>
     )}
   </Container>
 </Layout>

@@ -2,7 +2,7 @@
 title: "MMLU, GSM8k, HumanEval은 뭘 재는 점수일까"
 description: "LLM을 비교할 때 나오는 벤치마크 다섯 가지. 점수가 높다고 다 믿으면 안 되는 이유도 적었다"
 date: "2026-09-24"
-tags: ["AI"]
+tags: ["LLM"]
 qa_done: true
 rewritten: true
 ---

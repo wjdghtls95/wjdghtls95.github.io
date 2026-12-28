@@ -4,17 +4,22 @@ type Props = {
 };
 
 const { results = [] } = Astro.props;
+
+// "통과한 자동 테스트 (12월 기준)" + "193개" 를 한 문장으로 읽히게 붙인다
+const lines = results.map(({ value, label }) => {
+  const [name, note] = label.split(/ (?=\()/);
+  return { name, value, note };
+});
 ---
 
 {
-  results.length > 0 && (
-    <dl class="not-prose mt-5 flex flex-wrap gap-x-10 gap-y-4">
-      {results.map(({ value, label }) => (
-        <div class="flex max-w-xs flex-col-reverse justify-end">
-          <dt class="mt-0.5 text-sm text-muted">{label}</dt>
-          <dd class="text-xl font-bold text-ink tabular-nums">{value}</dd>
-        </div>
+  lines.length > 0 && (
+    <ul class="not-prose mt-1.5 text-sm leading-relaxed text-muted">
+      {lines.map(({ name, value, note }) => (
+        <li>
+          {name}{" "}<strong class="font-semibold text-ink">{value}</strong>{note && ` ${note}`}
+        </li>
       ))}
-    </dl>
+    </ul>
   )
 }

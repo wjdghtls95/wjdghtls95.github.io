@@ -2,7 +2,7 @@
 title: "Claude가 내 함수를 부르게 하는 Tool Use"
 description: "LLM은 텍스트만 만들 수 있다. 캘린더나 DB를 조회하게 하려면 뭘 해 줘야 하는지"
 date: "2026-09-19"
-tags: ["AI", "Python"]
+tags: ["Claude API", "Python"]
 qa_done: true
 rewritten: true
 ---

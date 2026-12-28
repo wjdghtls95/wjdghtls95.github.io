@@ -1,65 +1,19 @@
 ---
+// prevPost 는 더 최근 글, nextPost 는 더 예전 글
 const { prevPost, nextPost } = Astro.props;
+const links = [
+  { label: "이전 글", post: nextPost },
+  { label: "다음 글", post: prevPost },
+].filter(({ post }) => post);
 ---
 
-<div class="grid grid-cols-2 gap-1.5 sm:gap-3">
+<nav aria-label="다른 글" class="not-prose space-y-2 border-t border-line pt-6">
   {
-    prevPost?.id ? (
-      <a
-        href={`/blog/${prevPost?.id}`}
-        class="group relative flex flex-nowrap rounded-lg border border-line px-4 py-3 pl-10 no-underline transition-colors duration-300 ease-in-out hover:border-accent hover:text-accent focus-visible:border-accent focus-visible:text-accent"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          class="absolute left-2 top-1/2 size-5 -translate-y-1/2 fill-none stroke-current stroke-2"
-        >
-          <line
-            x1="5"
-            y1="12"
-            x2="19"
-            y2="12"
-            class="translate-x-3 scale-x-0 transition-transform duration-300 ease-in-out group-hover:translate-x-0 group-hover:scale-x-100 group-focus-visible:translate-x-0 group-focus-visible:scale-x-100"
-          />
-          <polyline
-            points="12 5 5 12 12 19"
-            class="translate-x-1 transition-transform duration-300 ease-in-out group-hover:translate-x-0 group-focus-visible:translate-x-0"
-          />
-        </svg>
-        <div class="flex items-center text-sm">{prevPost?.data.title}</div>
-      </a>
-    ) : (
-      <div class="invisible" />
-    )
+    links.map(({ label, post }) => (
+      <p class="flex gap-4">
+        <span class="shrink-0 text-sm leading-7 text-muted">{label}</span>
+        <a href={`/blog/${post.id}`}>{post.data.title}</a>
+      </p>
+    ))
   }
-
-  {
-    nextPost?.id ? (
-      <a
-        href={`/blog/${nextPost?.id}`}
-        class="group relative flex grow flex-row-reverse flex-nowrap rounded-lg border border-line px-4 py-4 pr-10 no-underline transition-colors duration-300 ease-in-out hover:border-accent hover:text-accent focus-visible:border-accent focus-visible:text-accent"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          class="absolute right-2 top-1/2 size-5 -translate-y-1/2 fill-none stroke-current stroke-2"
-        >
-          <line
-            x1="5"
-            y1="12"
-            x2="19"
-            y2="12"
-            class="translate-x-3 scale-x-0 transition-transform duration-300 ease-in-out group-hover:translate-x-0 group-hover:scale-x-100 group-focus-visible:translate-x-0 group-focus-visible:scale-x-100"
-          />
-          <polyline
-            points="12 5 19 12 12 19"
-            class="-translate-x-1 transition-transform duration-300 ease-in-out group-hover:translate-x-0 group-focus-visible:translate-x-0"
-          />
-        </svg>
-        <div class="flex items-center text-sm">{nextPost?.data.title}</div>
-      </a>
-    ) : (
-      <div class="invisible" />
-    )
-  }
-</div>
+</nav>

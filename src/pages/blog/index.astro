@@ -1,6 +1,8 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import Link from "@components/Link.astro";
 import ArrowCard from "@components/ArrowCard.astro";
 import { BLOG } from "@consts";
 
@@ -22,74 +24,29 @@ const posts = data.reduce((acc: Acc, post) => {
 }, {});
 
 const years = Object.keys(posts).sort((a, b) => parseInt(b) - parseInt(a));
-
-const allTags = [...new Set(data.flatMap((post) => post.data.tags || []))].sort();
 ---
 
 <Layout title={BLOG.TITLE} description={BLOG.DESCRIPTION}>
-  <div class="mx-auto max-w-3xl px-4">
-    <div class="flex flex-col gap-8 md:flex-row md:gap-10">
-      <!-- Left sidebar: tags -->
-      <aside class="animate shrink-0 pt-1 md:w-40" data-pagefind-ignore>
-        <div class="md:sticky md:top-24">
-          <p class="mb-3 text-sm font-semibold text-ink">
-            태그
-          </p>
-          <ul class="flex flex-wrap gap-x-1 gap-y-1 md:block md:space-y-1">
-            <li>
-              <a
-                href="/blog"
-                class="block rounded px-2 py-1 text-sm transition-colors duration-200 hover:bg-accent-soft hover:text-accent"
-              >
-                전체 <span class="text-xs text-muted tabular-nums">({data.length})</span>
-              </a>
-            </li>
-            {
-              allTags.map((tag) => {
-                const count = data.filter((p) => p.data.tags?.includes(tag)).length;
-                return (
-                  <li>
-                    <a
-                      href={`/tags/${tag}`}
-                      class="block rounded px-2 py-1 text-sm transition-colors duration-200 hover:bg-accent-soft hover:text-accent"
-                    >
-                      {tag} <span class="text-xs text-muted tabular-nums">({count})</span>
-                    </a>
-                  </li>
-                );
-              })
-            }
-          </ul>
-        </div>
-      </aside>
-
-      <!-- Main: posts list -->
-      <div class="min-w-0 flex-1">
-        <aside data-pagefind-ignore>
-          <div class="space-y-10">
-            <div class="space-y-4">
-              {
-                years.map((year) => (
-                  <section class="animate space-y-4">
-                    <div class="font-semibold text-ink">
-                      {year}
-                    </div>
-                    <div>
-                      <ul class="not-prose flex flex-col gap-4">
-                        {posts[year].map((post) => (
-                          <li>
-                            <ArrowCard entry={post} />
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </section>
-                ))
-              }
-            </div>
-          </div>
-        </aside>
-      </div>
+  <Container>
+    <div data-pagefind-ignore>
+      <h1 class="text-2xl font-bold text-ink">글</h1>
+      <p class="mt-2">
+        모두 {data.length}개입니다. <Link href="/tags">분류별로 보기</Link>
+      </p>
+      {
+        years.map((year) => (
+          <section class="mt-10">
+            {years.length > 1 && <h2 class="font-semibold text-ink">{year}</h2>}
+            <ul class="divide-y divide-line">
+              {posts[year].map((post) => (
+                <li>
+                  <ArrowCard entry={post} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
     </div>
-  </div>
+  </Container>
 </Layout>

@@ -4,7 +4,7 @@ import { SITE } from "@consts";
 import BackToTop from "@components/BackToTop.astro";
 ---
 
-<footer class="animate">
+<footer>
   <Container>
     <div class="relative">
       <div class="absolute -top-12 right-0">
@@ -12,12 +12,12 @@ import BackToTop from "@components/BackToTop.astro";
       </div>
     </div>
     <div class="flex items-center justify-between">
-      <div>&copy; {new Date().getFullYear()} • {SITE.TITLE}</div>
-      <div class="flex flex-wrap items-center gap-1.5">
+      <div>&copy; {new Date().getFullYear()} {SITE.TITLE}</div>
+      <div class="flex flex-wrap items-center ">
         <button
           id="light-theme-button"
           aria-label="밝은 화면"
-          class="group flex size-9 items-center justify-center rounded-sm border border-line bg-surface hover:border-accent focus-visible:border-accent"
+          class="flex size-9 cursor-pointer items-center justify-center hover:text-accent"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -29,7 +29,6 @@ import BackToTop from "@components/BackToTop.astro";
             stroke-width="1.5"
             stroke-linecap="round"
             stroke-linejoin="round"
-            class="transition-colors duration-300 ease-in-out group-hover:animate-pulse group-hover:stroke-accent group-focus-visible:animate-pulse group-focus-visible:stroke-accent"
           >
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -45,7 +44,7 @@ import BackToTop from "@components/BackToTop.astro";
         <button
           id="dark-theme-button"
           aria-label="어두운 화면"
-          class="group flex size-9 items-center justify-center rounded-sm border border-line bg-surface hover:border-accent focus-visible:border-accent"
+          class="flex size-9 cursor-pointer items-center justify-center hover:text-accent"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -57,7 +56,6 @@ import BackToTop from "@components/BackToTop.astro";
             stroke-width="1.5"
             stroke-linecap="round"
             stroke-linejoin="round"
-            class="transition-colors duration-300 ease-in-out group-hover:animate-pulse group-hover:stroke-accent group-focus-visible:animate-pulse group-focus-visible:stroke-accent"
           >
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
@@ -65,7 +63,7 @@ import BackToTop from "@components/BackToTop.astro";
         <button
           id="system-theme-button"
           aria-label="시스템 설정 따르기"
-          class="group flex size-9 items-center justify-center rounded-sm border border-line bg-surface hover:border-accent focus-visible:border-accent"
+          class="flex size-9 cursor-pointer items-center justify-center hover:text-accent"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -77,7 +75,6 @@ import BackToTop from "@components/BackToTop.astro";
             stroke-width="1.5"
             stroke-linecap="round"
             stroke-linejoin="round"
-            class="transition-colors duration-300 ease-in-out group-hover:animate-pulse group-hover:stroke-accent group-focus-visible:animate-pulse group-focus-visible:stroke-accent"
           >
             <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
             <line x1="8" y1="21" x2="16" y2="21"></line>

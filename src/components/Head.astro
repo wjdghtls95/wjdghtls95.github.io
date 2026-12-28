@@ -62,7 +62,6 @@ const { title, description, image = "/og.png", type = "website", jsonld } = Astr
   function init() {
     preloadTheme();
     onScroll();
-    animate();
     updateThemeButtons();
     addCopyCodeButtons();
     setGiscusTheme();
@@ -132,16 +131,6 @@ const { title, description, image = "/og.png", type = "website", jsonld } = Astr
     }
   }
 
-  function animate() {
-    const animateElements = document.querySelectorAll(".animate");
-
-    animateElements.forEach((element, index) => {
-      setTimeout(() => {
-        element.classList.add("show");
-      }, index * 100);
-    });
-  }
-
   function onScroll() {
     if (window.scrollY > 0) {
       document.documentElement.classList.add("scrolled");
@@ -199,38 +188,23 @@ const { title, description, image = "/og.png", type = "website", jsonld } = Astr
   }
 
   function addCopyCodeButtons() {
-    let copyButtonLabel = "📋";
-    let codeBlocks = Array.from(document.querySelectorAll("pre"));
-
-    async function copyCode(codeBlock, copyButton) {
-      const codeText = codeBlock.innerText;
-      const buttonText = copyButton.innerText;
-      const textToCopy = codeText.replace(buttonText, "");
-
-      await navigator.clipboard.writeText(textToCopy);
-      copyButton.innerText = "✅";
-
-      setTimeout(() => {
-        copyButton.innerText = copyButtonLabel;
-      }, 2000);
-    }
-
-    for (let codeBlock of codeBlocks) {
+    for (const codeBlock of document.querySelectorAll("pre")) {
       const wrapper = document.createElement("div");
       wrapper.style.position = "relative";
-
-      const copyButton = document.createElement("button");
-      copyButton.innerText = copyButtonLabel;
-      copyButton.classList = "copy-code";
-
-      codeBlock.setAttribute("tabindex", "0");
-      codeBlock.appendChild(copyButton);
-
       codeBlock.parentNode.insertBefore(wrapper, codeBlock);
       wrapper.appendChild(codeBlock);
+      codeBlock.setAttribute("tabindex", "0");
 
-      copyButton?.addEventListener("click", async () => {
-        await copyCode(codeBlock, copyButton);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "copy-code";
+      button.textContent = "복사";
+      wrapper.appendChild(button);
+
+      button.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(codeBlock.innerText);
+        button.textContent = "복사됨";
+        setTimeout(() => (button.textContent = "복사"), 2000);
       });
     }
   }
